@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Pager from '../../components/Pager.astro';
+import PosterCard from '../../components/PosterCard.astro';
+import HideTitle from '../../components/HideTitle.svelte';
+import { arrBadge, mediaCardMeta, mediaPath, posterRatingLabel } from '../../lib/format';
+import { listHidden, PAGE_SIZE } from '../../lib/query/catalog';
+import { parsePage } from '../../lib/query/pagination';
+
+export const prerender = false;
+
+const page = parsePage(Astro.url.searchParams.get('page'));
+const { total, rows } = await listHidden(page);
+const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+---
+
+<BaseLayout title="Hidden · Orbitarr">
+	<section class="space-y-8">
+		<div>
+			<p class="section-kicker">Exceptions</p>
+			<h1 class="page-title">Hidden titles</h1>
+			<p class="page-lead">
+				These titles stay in the cache but no longer appear in Missing or Upcoming, and they will not be added automatically. Show them again to bring them back.
+			</p>
+		</div>
+		<nav class="filter-tabs">
+			<a class="filter-tab filter-tab-type-movie" href="/library?type=movie">Movies</a>
+			<a class="filter-tab filter-tab-type-series" href="/library?type=series">Series</a>
+			<a class="filter-tab filter-tab-type-hidden is-active" href="/hidden">Hidden</a>
+		</nav>
+		{
+			rows.length === 0 ? (
+				<p class="text-sm text-orbit-muted">No hidden titles.</p>
+			) : (
+				<>
+					<div class="poster-grid">
+						{rows.map((row, index) => (
+							<HideTitle
+								client:visible
+								compact={true}
+								hidden={true}
+								removeAfter="unhide"
+								type={row.media.type}
+								tmdbId={row.media.tmdbId}
+							>
+								<PosterCard
+									href={mediaPath(row.media.type, row.media.tmdbId)}
+									title={row.media.title}
+									posterPath={row.media.posterPath}
+									meta={mediaCardMeta(row.media)}
+									badge={arrBadge(row)}
+									eager={index < 6}
+									ratingLabel={posterRatingLabel(row.media)}
+								/>
+							</HideTitle>
+						))}
+					</div>
+					<Pager
+						page={page}
+						totalPages={totalPages}
+						prevHref={page > 1 ? `/hidden?page=${page - 1}` : undefined}
+						nextHref={page < totalPages ? `/hidden?page=${page + 1}` : undefined}
+					/>
+				</>
+			)
+		}
+	</section>
+</BaseLayout>

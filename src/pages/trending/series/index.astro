@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CatalogPosterListPage from '../../../components/CatalogPosterListPage.astro';
+
+export const prerender = false;
+---
+
+<BaseLayout title="Trending series · Orbitarr">
+	<CatalogPosterListPage
+		source="trending-series"
+		basePath="/trending/series"
+		kicker="Discover"
+		title="Trending series"
+		totalLabel="trending"
+		emptyMessage="No trending series right now."
+		filteredEmptyMessage="No series match these filters."
+	/>
+</BaseLayout>

@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GlobalSearch from '../../components/GlobalSearch.svelte';
+
+export const prerender = false;
+
+const initialQuery = Astro.url.searchParams.get('q') ?? '';
+const rawType = Astro.url.searchParams.get('type');
+const initialScope =
+	rawType === 'talent' || rawType === 'movie' || rawType === 'series' || rawType === 'all'
+		? rawType
+		: 'all';
+---
+
+<BaseLayout title="Search · Orbitarr">
+	<section class="space-y-10">
+		<div>
+			<p class="section-kicker">TMDb</p>
+			<h1 class="page-title">Search</h1>
+			<p class="page-lead">
+				People, movies, and series — including Asian titles in translation, in the original language, or in their local script.
+			</p>
+		</div>
+		<GlobalSearch client:load initialQuery={initialQuery} initialScope={initialScope} />
+	</section>
+</BaseLayout>

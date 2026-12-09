@@ -1,0 +1,42 @@
+---
+description: SSR pages - catalog loaders, TMDb hydration, no render-time jobs or detached timeouts
+globs: "src/pages/**/*.astro"
+alwaysApply: false
+---
+
+# SSR pages (catalog + talent)
+
+Rules from the production rework (serverless timeouts, DB pool of 1). Do not reintroduce those regressions.
+
+## Movie / series pages
+
+- Load through `loadCatalogItemPage(type, tmdbId)`, **not** `getCatalogItem` alone, and **not** `enqueueJob({ jobType: 'sync_media' })` at render time.
+- `loadCatalogItemPage` chains: local DB → `syncLocalArrMediaFromRemote` → TMDb hydration (`ensureMediaDetails`, `ensureTitleCreditsIfMissing`) → DB re-read.
+- Only then: `loadLocalArrSnapshot('radarr'|'sonarr')` for `AddToArr`. **Sequential**, never `Promise.all` with the catalog (limited pool).
+- `inLibrary` / Arr status: use `data.arr` filtered by instance (`radarr`/`sonarr`), not a generic Arr join.
+
+## Talent page
+
+- Single entry point: `loadTalentPageOverview(tmdbId)` (talent + follow + roles). **No** `tmdb.personDetails` / `upsertTalentFromPerson` in the Astro page.
+- Filmography: `ensureTalentFilmographyLoaded(talent)` on the server; no separate `getTalentByTmdbId` + `getFollowForTalent` + `listTalentRoles` queries.
+- Filmography / upcoming: paginate; no per-title TMDb loading when rendering a list.
+
+## Home and trending
+
+- Visible trending: `homeFeed()` calls `ensureTrendingFresh()` then `listTrendingCatalog`. Trending pages use `loadTrendingCatalog()`, not `listTrendingCatalog()` directly.
+- **No** `withTimeout(...)` around loaders (`architecture.test.ts` forbids it).
+
+## Cast / crew (detail page)
+
+- Credits: `uniqueCreditsByTalent` + `PeopleCarousel`; header via `headlineCrew` with `/talent/{id}` links.
+- `PeopleCarousel`: dynamic pagination (`ResizeObserver`), not a fixed limit of 8 faces per page.
+
+## Server boundaries
+
+- Astro pages: **no** import of `lib/tmdb/client` or direct Arr clients (`architecture.test.ts`).
+- TMDb / Arr / heavy hydration belongs in `src/lib/query/catalog.ts`, `src/lib/media/*`, and worker jobs, not in templates.
+
+## When you change these flows
+
+- Update `src/lib/architecture.test.ts` **only** if the change is intentional and documented.
+- Add or adjust unit tests for the moved logic (catalog, credits, env, db client).

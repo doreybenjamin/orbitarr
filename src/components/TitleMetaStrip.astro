@@ -1,0 +1,77 @@
+---
+import { formatVoteAverage } from '../lib/format';
+
+interface Props {
+	year?: string | null;
+	voteAverage?: number | null;
+	runtime?: number | null;
+	status?: string | null;
+	seasons?: string | null;
+	genres?: string[];
+	presence?: string | null;
+	profileName?: string | null;
+	qualityName?: string | null;
+	monitored?: boolean | null;
+	ids?: string | null;
+}
+
+const {
+	year,
+	voteAverage,
+	runtime,
+	status,
+	seasons,
+	genres = [],
+	presence,
+	profileName,
+	qualityName,
+	monitored,
+	ids,
+} = Astro.props;
+
+const rating = formatVoteAverage(voteAverage);
+const stats = [
+	year ? { label: 'Year', value: year } : null,
+	rating ? { label: 'TMDb rating', value: rating, accent: true } : null,
+	runtime ? { label: 'Runtime', value: `${runtime} min` } : null,
+	status ? { label: 'Status', value: status } : null,
+	seasons ? { label: 'Format', value: seasons } : null,
+].filter(Boolean) as Array<{ label: string; value: string; accent?: boolean }>;
+
+const badges = [
+	presence,
+	profileName,
+	qualityName,
+	monitored === false ? 'Not monitored' : null,
+].filter(Boolean) as string[];
+
+const tagItems = [
+	...genres.map((label) => ({ kind: 'genre' as const, label })),
+	...badges.map((label) => ({ kind: 'badge' as const, label })),
+];
+---
+
+<div class="title-meta">
+	{
+		stats.length > 0 && (
+			<div class="title-meta-stats">
+				{stats.map((stat) => (
+					<div class="title-meta-stat">
+						<span class="title-meta-label">{stat.label}</span>
+						<span class:list={['title-meta-value', stat.accent && 'is-accent']}>{stat.value}</span>
+					</div>
+				))}
+			</div>
+		)
+	}
+	{
+		tagItems.length > 0 && (
+			<div class="title-meta-tags" aria-label="Genres and status">
+				{tagItems.map((item) => (
+					<span class:list={['title-meta-tag', item.kind === 'badge' && 'is-badge']}>{item.label}</span>
+				))}
+			</div>
+		)
+	}
+	{ids && <p class="title-meta-ids">{ids}</p>}
+</div>

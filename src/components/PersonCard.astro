@@ -1,0 +1,46 @@
+---
+import { avatarFallbackBackground, avatarInitials } from '../lib/avatar';
+import { tmdbImageUrl } from '../lib/tmdb/images';
+
+interface Props {
+	href: string;
+	name: string;
+	profilePath: string | null | undefined;
+	meta?: string;
+	eager?: boolean;
+}
+
+const { href, name, profilePath, meta, eager = false } = Astro.props;
+const image = tmdbImageUrl(profilePath, 'w185');
+const imageLarge = tmdbImageUrl(profilePath, 'w342');
+---
+
+<a class="person-card" href={href}>
+	<span class="poster-art">
+		{image ? (
+			<img
+				src={image}
+				srcset={imageLarge ? `${image} 185w, ${imageLarge} 342w` : undefined}
+				sizes="5rem"
+				alt={name}
+				width="185"
+				height="185"
+				loading={eager ? 'eager' : 'lazy'}
+				fetchpriority={eager ? 'high' : undefined}
+				decoding="async"
+			/>
+		) : (
+			<span
+				class="poster-fallback is-avatar"
+				style={`background: ${avatarFallbackBackground(name)}`}
+				aria-hidden="true"
+			>
+				<span class="person-avatar-initials">{avatarInitials(name)}</span>
+			</span>
+		)}
+	</span>
+	<span class="poster-caption">
+		<span class="poster-title">{name}</span>
+		{meta && <span class="poster-sub">{meta}</span>}
+	</span>
+</a>

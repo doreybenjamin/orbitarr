@@ -1,0 +1,38 @@
+---
+description: TMDb, Radarr, Sonarr clients — validate, rate-limit, never assume success
+alwaysApply: true
+---
+
+# External APIs
+
+Treat TMDb, Radarr, and Sonarr as untrusted external systems. Never assume a movie/series/profile/tag/ID exists or that a request succeeded.
+
+Always: validate input → call API → validate response → update local DB only after confirmation → record failures. Do not swallow API errors.
+
+Never hardcode TMDb, Radarr, Sonarr, Quality Profile, or Tag IDs.
+
+## Radarr / Sonarr mutations
+
+1. Validate request
+2. Check current state if needed
+3. Send API request
+4. Validate response
+5. Update local state
+6. Record activity
+7. Return confirmation
+
+Never update local state first. Never duplicate additions: check local state, verify Arr state when needed, use external IDs for idempotency.
+
+Orbitarr must NEVER delete movies or series from Radarr/Sonarr unless an explicit future feature requests it.
+
+Manual user choices (quality profile, tags, media overrides) always beat automation. Jobs must not overwrite them.
+
+## TMDb
+
+Validate response shape. Cache, rate-limit, retry with backoff, handle 429. Local DB/cache is the primary read source for UI — never hit TMDb on every page render.
+
+Before a TMDb request: already in DB? cache valid? existing response enough? batchable? another job already fetching it? Deduplicate concurrent requests (5 talents → same movie = 1 sync job, not 5).
+
+## Rate limiting
+
+Every external client: concurrency limits, queue if needed, retry with backoff, 429 / Retry-After, max retry count. Never infinite retries. A failing API must not create a runaway worker.

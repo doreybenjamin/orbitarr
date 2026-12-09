@@ -1,0 +1,42 @@
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# environment variables
+.env
+.env.*
+!.env.example
+!.env.docker.example
+
+# local databases
+data/*.db
+data/*.db-*
+*.sqlite
+*.sqlite3
+
+# drizzle SQL is committed in drizzle/ and supabase/migrations/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# worker / coverage
+coverage/
+
+benchmark-results.json
+
+

@@ -1,0 +1,174 @@
+---
+import * as Sentry from '@sentry/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PersonCard from '../components/PersonCard.astro';
+import SectionHeadingLink from '../components/SectionHeadingLink.astro';
+import HomeUpcomingPreview from '../components/HomeUpcomingPreview.astro';
+import { serializeCatalogPoster } from '../lib/catalog/serialize';
+import { homeFeed } from '../lib/query/catalog';
+import HomeUpcomingSection from '../components/HomeUpcomingSection.astro';
+import HomeSuggestedTalentsSection from '../components/HomeSuggestedTalentsSection.astro';
+import { buildHomeUpcomingSections, splitHomeUpcomingSectionsForSuggestedTalents } from '../lib/catalog/home-sections';
+import { HOME_PEOPLE_PREVIEW, HOME_SUGGESTED_TALENT_FETCH } from '../lib/query/home-limits';
+
+export const prerender = false;
+
+let feed: Awaited<ReturnType<typeof homeFeed>> = {
+	followed: [],
+	upcoming: [],
+	suggestedCollaborators: [],
+	counts: { following: 0, present: 0, prepared: 0, missing: 0, upcoming: 0 },
+	health: { failed: [], lastSucceededAt: null, instances: [] },
+	trendingMovies: [],
+	trendingSeries: [],
+};
+try {
+	// Database execution is bounded by PostgreSQL statement_timeout in the shared DB client.
+	feed = await homeFeed();
+} catch (error) {
+	if (!(error instanceof Error && /DATABASE_URL|POSTGRES_URL/.test(error.message))) {
+		Sentry.captureException(error);
+	}
+}
+
+const upcomingSections = buildHomeUpcomingSections(feed.upcoming);
+const { early: upcomingEarlySections, late: upcomingLateSections } =
+	splitHomeUpcomingSectionsForSuggestedTalents(upcomingSections);
+const suggestedTalentsPreview = feed.suggestedCollaborators.slice(0, HOME_SUGGESTED_TALENT_FETCH);
+const followedPreview = feed.followed.slice(0, HOME_PEOPLE_PREVIEW);
+const trendingMoviesPreview = feed.trendingMovies.map(serializeCatalogPoster);
+const trendingSeriesPreview = feed.trendingSeries.map(serializeCatalogPoster);
+
+const hasPersonal = feed.followed.length > 0 || feed.upcoming.length > 0;
+const empty =
+	!hasPersonal && feed.trendingMovies.length === 0 && feed.trendingSeries.length === 0;
+const healthIssues =
+	feed.health.failed.length > 0 || feed.health.instances.some((row) => row.lastTestOk === false);
+---
+
+<BaseLayout title="Orbitarr">
+	<section class="space-y-10">
+		<div class="flex flex-wrap items-end justify-between gap-4">
+			<div>
+				{empty ? (
+					<>
+						<h1 class="page-title">Follow someone. Orbitarr finds the rest.</h1>
+						<p class="page-lead">
+							Search for someone at the top, open their page, then follow them. Upcoming releases show up here.
+						</p>
+					</>
+				) : (
+					<h1 class="page-title">Upcoming releases</h1>
+				)}
+			</div>
+			{(feed.counts.following > 0 || feed.counts.upcoming > 0) && (
+				<p class="stat-row">
+					<span>
+						<strong>{feed.counts.following}</strong> following
+					</span>
+					<span>
+						<strong>{feed.counts.upcoming}</strong> upcoming
+					</span>
+				</p>
+			)}
+		</div>
+
+		{
+			healthIssues && (
+				<div class="ui-panel space-y-2 text-sm text-orbit-muted">
+					{feed.health.instances
+						.filter((row) => row.lastTestOk === false)
+						.map((row) => (
+							<p class="text-orbit-warn" role="status">
+								{row.name} unavailable
+								{row.lastTestError ? ` — ${row.lastTestError.slice(0, 120)}` : ''}
+							</p>
+						))}
+					{feed.health.failed.slice(0, 3).map((job) => (
+						<p class="text-orbit-danger">
+							{job.jobType} failed{job.error ? ` — ${job.error.slice(0, 120)}` : ''}
+						</p>
+					))}
+					<a class="text-orbit-muted hover:text-orbit-paper" href="/settings#sync">
+						Sync in settings
+					</a>
+				</div>
+			)
+		}
+
+		{
+			upcomingEarlySections.length > 0 ? (
+				upcomingEarlySections.map((section, index) => (
+					<HomeUpcomingSection section={section} eager={index === 0} />
+				))
+			) : feed.followed.length > 0 && upcomingSections.length === 0 ? (
+				<section class="space-y-2">
+					<div class="section-heading">
+						<SectionHeadingLink href="/upcoming" title="Upcoming from followed talent" />
+					</div>
+					<p class="text-sm text-orbit-muted">
+						No upcoming titles in the cache. Open a person to load their filmography.
+					</p>
+				</section>
+			) : null
+		}
+
+		{
+			suggestedTalentsPreview.length >= 2 && (
+				<HomeSuggestedTalentsSection items={suggestedTalentsPreview} />
+			)
+		}
+
+		{
+			upcomingLateSections.length > 0 &&
+				upcomingLateSections.map((section, index) => (
+					<HomeUpcomingSection
+						section={section}
+						eager={upcomingEarlySections.length === 0 && suggestedTalentsPreview.length < 2 && index === 0}
+					/>
+				))
+		}
+
+		{
+			feed.followed.length > 0 && (
+				<section>
+					<div class="section-heading">
+						<SectionHeadingLink href="/talent" title="Following" />
+					</div>
+					<div class="poster-grid is-home is-people is-preview-row">
+						{followedPreview.map(({ talent }, index) => (
+							<PersonCard
+								href={`/talent/${talent.tmdbId}`}
+								name={talent.name}
+								profilePath={talent.profilePath}
+								eager={index < 8}
+							/>
+						))}
+					</div>
+				</section>
+			)
+		}
+
+		{
+			feed.trendingMovies.length > 0 && (
+				<section>
+					<div class="section-heading">
+						<SectionHeadingLink href="/trending/movies" title="Trending movies" />
+					</div>
+					<HomeUpcomingPreview items={trendingMoviesPreview} />
+				</section>
+			)
+		}
+
+		{
+			feed.trendingSeries.length > 0 && (
+				<section>
+					<div class="section-heading">
+						<SectionHeadingLink href="/trending/series" title="Trending series" />
+					</div>
+					<HomeUpcomingPreview items={trendingSeriesPreview} />
+				</section>
+			)
+		}
+	</section>
+</BaseLayout>

@@ -1,0 +1,21 @@
+---
+import SectionHeadingLink from './SectionHeadingLink.astro';
+import HomeUpcomingPreview from './HomeUpcomingPreview.astro';
+import { serializeCatalogPosterForHome } from '../lib/catalog/serialize';
+import type { HomeUpcomingSection } from '../lib/catalog/home-sections';
+
+interface Props {
+	section: HomeUpcomingSection;
+	eager?: boolean;
+}
+
+const { section, eager = false } = Astro.props;
+const serializedItems = section.items.map(serializeCatalogPosterForHome);
+---
+
+<section>
+	<div class="section-heading">
+		<SectionHeadingLink href={section.href} title={section.title} />
+	</div>
+	<HomeUpcomingPreview items={serializedItems} eager={eager} />
+</section>

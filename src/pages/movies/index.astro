@@ -1,0 +1,6 @@
+---
+export const prerender = false;
+const search = Astro.url.searchParams.toString();
+const suffix = search.length > 0 ? `&${search}` : '';
+return Astro.redirect(`/library?type=movie${suffix}`);
+---

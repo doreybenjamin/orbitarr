@@ -1,0 +1,129 @@
+---
+import { avatarFallbackBackground, avatarInitials } from '../lib/avatar';
+import { tmdbImageUrl } from '../lib/tmdb/images';
+import { presenceLabel } from '../lib/format';
+
+interface TalentBadge {
+	tmdbId: number;
+	name: string;
+	profilePath: string | null | undefined;
+}
+
+interface Props {
+	href: string;
+	title: string;
+	posterPath: string | null | undefined;
+	meta?: string;
+	badge?: string;
+	badgeLabel?: string;
+	badgeClass?: string;
+	eager?: boolean;
+	imageSizes?: string;
+	talent?: TalentBadge;
+	extraFollowedTalents?: number;
+	ratingLabel?: string;
+}
+
+const {
+	href,
+	title,
+	posterPath,
+	meta,
+	badge,
+	badgeLabel: badgeLabelProp,
+	badgeClass: badgeClassProp,
+	eager = false,
+	imageSizes = '140px',
+	talent,
+	extraFollowedTalents = 0,
+	ratingLabel,
+} = Astro.props;
+const image = tmdbImageUrl(posterPath, 'w342');
+const imageSmall = tmdbImageUrl(posterPath, 'w185');
+const talentImage = talent ? tmdbImageUrl(talent.profilePath, 'w185') : null;
+const talentLabel =
+	extraFollowedTalents > 0
+		? `${talent?.name ?? 'Talent'} and ${extraFollowedTalents} other followed ${extraFollowedTalents > 1 ? 'people' : 'person'}`
+		: (talent?.name ?? 'Talent');
+const resolvedBadgeLabel = badgeLabelProp ?? (badge ? presenceLabel(badge) : undefined);
+const badgeClass =
+	badgeClassProp ??
+	(badge === 'Upcoming'
+		? 'poster-badge is-upcoming'
+		: badge === 'Missing'
+			? 'poster-badge is-missing'
+			: badge === 'Hidden'
+				? 'poster-badge is-hidden'
+				: badge
+				? 'poster-badge'
+				: undefined);
+---
+
+<div class="poster-stack">
+	<a class="poster-card" href={href}>
+		<span class="poster-art">
+			{image ? (
+				<img
+					src={image}
+					srcset={imageSmall && image ? `${imageSmall} 185w, ${image} 342w` : undefined}
+					sizes={imageSizes}
+					alt={title}
+					width="342"
+					height="513"
+					loading={eager ? 'eager' : 'lazy'}
+					fetchpriority={eager ? 'high' : undefined}
+					decoding="async"
+				/>
+			) : (
+				<span class="poster-fallback" aria-hidden="true"></span>
+			)}
+		</span>
+		<span class="poster-caption">
+			<span class="poster-title">{title}</span>
+			{(resolvedBadgeLabel || ratingLabel) && (
+				<span class="poster-meta-row">
+					<span class="poster-meta-chips">
+						{resolvedBadgeLabel && badgeClass && (
+							<span class={badgeClass}>{resolvedBadgeLabel}</span>
+						)}
+						{ratingLabel && (
+							<span class="poster-rating" aria-label={`Rating ${ratingLabel}`}>
+								{ratingLabel}
+							</span>
+						)}
+					</span>
+				</span>
+			)}
+			{meta && <span class="poster-sub">{meta}</span>}
+		</span>
+	</a>
+	{
+		talent && (
+			<div class="poster-talent-group">
+				<a
+					class="poster-talent-badge"
+					href={`/talent/${talent.tmdbId}`}
+					aria-label={talentLabel}
+					title={talentLabel}
+				>
+					{talentImage ? (
+						<img src={talentImage} alt="" width="64" height="64" loading="lazy" decoding="async" />
+					) : (
+						<span
+							class="poster-talent-fallback is-avatar"
+							style={`background: ${avatarFallbackBackground(talent.name)}`}
+							aria-hidden="true"
+						>
+							<span class="person-avatar-initials">{avatarInitials(talent.name)}</span>
+						</span>
+					)}
+				</a>
+				{extraFollowedTalents > 0 ? (
+					<span class="poster-talent-extra" aria-hidden="true">
+						+{extraFollowedTalents}
+					</span>
+				) : null}
+			</div>
+		)
+	}
+</div>

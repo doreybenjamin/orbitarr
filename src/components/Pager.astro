@@ -1,0 +1,34 @@
+---
+interface Props {
+	page: number;
+	totalPages: number;
+	prevHref?: string;
+	nextHref?: string;
+}
+
+const { page, totalPages, prevHref, nextHref } = Astro.props;
+---
+
+{
+	totalPages > 1 && (
+		<nav class="mt-8 flex items-center gap-4 text-sm text-orbit-muted">
+			{prevHref ? (
+				<a class="ui-btn-ghost" href={prevHref}>
+					Previous
+				</a>
+			) : (
+				<span />
+			)}
+			<span>
+				{page} / {totalPages}
+			</span>
+			{nextHref ? (
+				<a class="ui-btn-ghost" href={nextHref}>
+					Next
+				</a>
+			) : (
+				<span />
+			)}
+		</nav>
+	)
+}

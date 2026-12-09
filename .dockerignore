@@ -1,0 +1,16 @@
+.git
+.github
+.cursor
+.agents
+.astro
+node_modules
+dist
+data
+docs
+tmp-home.html
+note.md
+.env
+.env.*
+!.env.example
+*.log
+benchmark-results.json

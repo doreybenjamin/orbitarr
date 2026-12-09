@@ -1,0 +1,34 @@
+---
+description: Jobs, sync, idempotency, retries, audit trail
+alwaysApply: true
+---
+
+# Workers and jobs
+
+Bounded concurrency. Never fire hundreds of external API requests at once. Jobs must be small, idempotent, retryable, and observable.
+
+Prefer separate jobs: sync talent, sync media, sync arr, discover projects. Avoid one huge “sync everything” job.
+
+## Idempotency
+
+Running twice must not duplicate DB records, movies, series, tags, or follows. Use unique constraints, external IDs, job keys, transactional updates.
+
+## Retries
+
+Bounded retries with increasing delay, then mark failed. Never retry indefinitely. Never retry validation errors.
+
+## Sync
+
+Incremental by default (`last_synced_at`, `next_sync_at`, changed records, priority queues). Full sync must be explicit.
+
+When Orbitarr mutates Arr: update local state after confirmed success. Do not wait for the next global sync for an obvious local change.
+
+Define cache ownership: source, created at, expiration, invalidation.
+
+## Automation visibility
+
+Automatic additions must appear in activity/history with enough detail to explain why (title, target, profile, tags, reason).
+
+Record: project discovered, movie/series added, profile/tags changed, follow created/removed, sync failure.
+
+Recommendation engine must be deterministic (no arbitrary randomness) and store why a recommendation was generated. Manual overrides always win.

@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CatalogListFilters from '../../components/CatalogListFilters.astro';
+import Pager from '../../components/Pager.astro';
+import PosterCard from '../../components/PosterCard.astro';
+import { arrBadge, mediaCardMeta, mediaPath, posterRatingLabel } from '../../lib/format';
+import { parseArrFilter, type ArrFilter } from '../../lib/catalog/filters';
+import { listCatalog, PAGE_SIZE } from '../../lib/query/catalog';
+import { parsePage } from '../../lib/query/pagination';
+
+export const prerender = false;
+
+const typeParam = Astro.url.searchParams.get('type');
+const type = typeParam === 'series' ? 'series' : 'movie';
+const page = parsePage(Astro.url.searchParams.get('page'));
+const q = Astro.url.searchParams.get('q') ?? '';
+const arr = parseArrFilter(Astro.url.searchParams.get('arr'));
+const { total, rows } = await listCatalog(type, page, q, arr);
+const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+function libraryHref(opts: { type?: typeof type; arr?: ArrFilter; q?: string; page?: number } = {}) {
+	const params = new URLSearchParams();
+	params.set('type', opts.type ?? type);
+	const nextArr = opts.arr ?? arr;
+	if (nextArr !== 'all') {
+		params.set('arr', nextArr);
+	}
+	const nextQ = opts.q ?? q;
+	if (nextQ.trim()) {
+		params.set('q', nextQ.trim());
+	}
+	const nextPage = opts.page;
+	if (nextPage && nextPage > 1) {
+		params.set('page', String(nextPage));
+	}
+	const query = params.toString();
+	return query ? `/library?${query}` : '/library';
+}
+---
+
+<BaseLayout title={`${type === 'movie' ? 'Movies' : 'Series'} · Orbitarr`}>
+	<section class="space-y-8">
+		<div class="flex flex-wrap items-end justify-between gap-5">
+			<div>
+				<p class="section-kicker">Cache</p>
+				<h1 class="page-title">Library</h1>
+			</div>
+			<nav class="filter-tabs">
+				<a
+					class:list={['filter-tab', 'filter-tab-type-movie', { 'is-active': type === 'movie' }]}
+					href={libraryHref({ type: 'movie', page: undefined })}
+				>
+					Movies
+				</a>
+				<a
+					class:list={['filter-tab', 'filter-tab-type-series', { 'is-active': type === 'series' }]}
+					href={libraryHref({ type: 'series', page: undefined })}
+				>
+					Series
+				</a>
+				<a class="filter-tab filter-tab-type-hidden" href="/hidden">Hidden</a>
+			</nav>
+		</div>
+
+		<CatalogListFilters
+			basePath="/library"
+			filters={{ type, talentTmdbId: null, arr, year: null, country: null, sort: 'release-asc' }}
+			showSort={false}
+			searchName="q"
+			searchValue={q}
+			searchPlaceholder="Filter titles"
+			hiddenFields={[{ name: 'type', value: type }]}
+		/>
+		{
+			rows.length === 0 ? (
+				<p class="text-sm text-orbit-muted">
+					{arr !== 'all' || q
+						? 'No titles match these filters.'
+						: 'Nothing in the cache yet. Follow someone or sync Radarr / Sonarr from Settings.'}
+				</p>
+			) : (
+				<>
+					<div class="poster-grid">
+						{rows.map((row, index) => (
+							<PosterCard
+								href={mediaPath(row.media.type, row.media.tmdbId)}
+								title={row.media.title}
+								posterPath={row.media.posterPath}
+								meta={mediaCardMeta(row.media, row.profileName ?? 'Pas dans *arr')}
+								badge={arrBadge(row)}
+								eager={index < 6}
+								ratingLabel={posterRatingLabel(row.media)}
+							/>
+						))}
+					</div>
+					<Pager
+						page={page}
+						totalPages={totalPages}
+						prevHref={page > 1 ? libraryHref({ page: page - 1 }) : undefined}
+						nextHref={page < totalPages ? libraryHref({ page: page + 1 }) : undefined}
+					/>
+				</>
+			)
+		}
+	</section>
+</BaseLayout>

@@ -1,0 +1,34 @@
+---
+description: Core engineering principles, organization, and change discipline
+alwaysApply: true
+---
+
+# Engineering principles
+
+Prefer simple, explicit, small modules with clear responsibilities, strong typing, predictable data flow, server-side validation, and measurable performance.
+
+Avoid premature abstractions, extra dependencies, global state, duplicated business logic, magic values, hidden side effects, large monolithic files, and unnecessary client JS.
+
+Every new abstraction needs a clear reason. Do not introduce architecture because it is fashionable.
+
+Priority: **security → correctness → reliability → performance → maintainability → UX**. Never sacrifice security or integrity for convenience, or correctness for perceived speed. Never add complexity without a measurable benefit.
+
+## Organization
+
+Separate UI, domain logic, database, API clients, integrations, worker, jobs, recommendation engine, and validation.
+
+Do not put Radarr/Sonarr API calls in UI components. Do not put business logic in page templates. Reuse server-side services (`calculateRecommendedProfile`, `addMovieToRadarr`, etc.).
+
+Keep dependencies minimal. Do not add a package for trivial functionality. Use lockfiles. Do not blindly update all deps during feature work.
+
+## Change discipline
+
+Before a significant architectural change, explain problem, current behavior, proposed solution, alternatives, and performance/security/migration impact.
+
+Before a feature: exists already? duplicate logic? extra API/DB calls? secrets? new security boundary? migration? background job? fail-safe? tests?
+
+## Performance budget
+
+No unnecessary external API on normal navigation. No N+1 DB or Arr requests. Dashboard from local DB/cache. Paginate large filmographies. Lazy-load below-the-fold images. Bound worker concurrency.
+
+Do not add complex caching, virtualization, worker pools, or elaborate state without a measurable reason. Caching and rate limiting for external APIs are mandatory architecture, not premature optimization.

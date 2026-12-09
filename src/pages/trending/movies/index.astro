@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CatalogPosterListPage from '../../../components/CatalogPosterListPage.astro';
+
+export const prerender = false;
+---
+
+<BaseLayout title="Trending movies · Orbitarr">
+	<CatalogPosterListPage
+		source="trending-movies"
+		basePath="/trending/movies"
+		kicker="Discover"
+		title="Trending movies"
+		totalLabel="trending"
+		emptyMessage="No trending movies right now."
+		filteredEmptyMessage="No movies match these filters."
+	/>
+</BaseLayout>

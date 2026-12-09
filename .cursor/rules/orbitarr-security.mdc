@@ -1,0 +1,38 @@
+---
+description: Secrets, auth, validation, XSS, SSRF, security headers
+alwaysApply: true
+---
+
+# Security
+
+Treat every external input as untrusted: user input, URL/query/form/JSON, TMDb/Radarr/Sonarr responses, webhooks, env vars, imported metadata.
+
+Validate at every important boundary. Never trust client-provided IDs. Validate that an external ID exists and belongs to the correct Arr instance.
+
+## Secrets
+
+Radarr/Sonarr API keys, TMDb credentials, DB credentials, and encryption keys must never reach the browser, HTML, API responses, logs, Git, or client env vars.
+
+Store bootstrap secrets in server-side env. If credentials are in the DB: encrypt at rest, decrypt only server-side, never return decrypted values.
+
+Keep `.env.example` without real secrets.
+
+Logs must redact API keys, tokens, passwords, cookies, Authorization headers, and connection strings.
+
+## Authorization
+
+Every server-side mutation must verify authorization. Protect Arr modifications, follows, preferences, settings, credentials, sync controls, and manual media additions.
+
+## Server / client
+
+Browser: UI only. Server: TMDb, Radarr, Sonarr, DB, credentials, sync, workers, business rules. Never connect the browser directly to Radarr or Sonarr.
+
+## XSS / SSRF / URLs
+
+Never render untrusted HTML. TMDb biographies, overviews, titles, names, descriptions are untrusted strings.
+
+Radarr/Sonarr URLs are SSRF risks. Only configured instances may be fetched. Require valid HTTP/HTTPS, normalize, reject invalid URLs, do not blindly concatenate paths.
+
+## Headers
+
+Evaluate CSP, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, HSTS on HTTPS. Do not add policies that break the app; test them.

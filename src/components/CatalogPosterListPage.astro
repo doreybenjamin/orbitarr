@@ -1,0 +1,128 @@
+---
+import CatalogListFilters from './CatalogListFilters.astro';
+import CatalogLoadMore from './CatalogLoadMore.svelte';
+import PosterCard from './PosterCard.astro';
+import {
+	catalogFilterSearchQuery,
+	listCatalogCountries,
+	listCatalogTalents,
+	listCatalogYears,
+	UPCOMING_SORT_OPTIONS,
+} from '../lib/catalog/filters';
+import { arrBadge, mediaCardMeta, mediaPath, posterTalentProps, posterRatingLabel } from '../lib/format';
+import {
+	filterPosterSource,
+	loadCatalogListSource,
+	parseCatalogListFiltersForSource,
+	type CatalogListSource,
+} from '../lib/catalog/list-source';
+import type { CatalogPoster } from '../lib/query/catalog';
+import { paginateList } from '../lib/query/pagination';
+
+interface Props {
+	source: CatalogListSource;
+	basePath: string;
+	title: string;
+	kicker: string;
+	emptyMessage: string;
+	filteredEmptyMessage: string;
+	showType?: boolean;
+	showTalent?: boolean;
+	totalLabel: string;
+}
+
+const {
+	source,
+	basePath,
+	title,
+	kicker,
+	emptyMessage,
+	filteredEmptyMessage,
+	showType = false,
+	showTalent = false,
+	totalLabel,
+} = Astro.props;
+
+const filters = parseCatalogListFiltersForSource(source, Astro.url.searchParams);
+const raw = (await loadCatalogListSource(source)) as CatalogPoster[];
+const filtered = filterPosterSource(raw, filters);
+const pageResult = paginateList(filtered, 1);
+const talents = listCatalogTalents(raw);
+const years = listCatalogYears(raw);
+const countries = listCatalogCountries(raw);
+const query = catalogFilterSearchQuery(filters);
+const gridId = `catalog-grid-${source.replace(/[^a-z0-9-]/g, '-')}`;
+const gridClass = source === 'upcoming' ? 'poster-grid is-upcoming' : 'poster-grid';
+const itemLabel = filtered.length === 1 ? 'titre' : 'titres';
+---
+
+<section class="space-y-8">
+	<div>
+		<p class="section-kicker">{kicker}</p>
+		<h1 class="page-title">{title}</h1>
+		<p class="page-lead">
+			{raw.length > 0
+				? filtered.length === raw.length
+					? `${raw.length} ${itemLabel} ${totalLabel}`
+					: `${filtered.length} ${itemLabel} sur ${raw.length} ${totalLabel}`
+				: emptyMessage}
+		</p>
+	</div>
+
+	{
+		raw.length > 0 && (
+			<CatalogListFilters
+				basePath={basePath}
+				filters={filters}
+				showType={showType}
+				showTalent={showTalent && talents.length > 1}
+				talents={talents}
+				showYear={years.length > 0}
+				years={years}
+				showCountry={countries.length > 0}
+				countries={countries}
+				sortOptions={source === 'upcoming' ? UPCOMING_SORT_OPTIONS : undefined}
+			/>
+		)
+	}
+
+	{
+		filtered.length > 0 ? (
+			<>
+				<div class={gridClass} id={gridId}>
+					{pageResult.rows.map((row, index) => {
+						const talentProps = posterTalentProps(row);
+						return (
+							<PosterCard
+								href={mediaPath(row.media.type, row.media.tmdbId)}
+								title={row.media.title}
+								posterPath={row.media.posterPath}
+								meta={mediaCardMeta(row.media)}
+								badge={arrBadge(row)}
+								eager={index < 12}
+								talent={talentProps?.talent}
+								extraFollowedTalents={talentProps?.extraFollowedTalents}
+								ratingLabel={posterRatingLabel(row.media)}
+							/>
+						);
+					})}
+				</div>
+				<CatalogLoadMore
+					client:load
+					source={source}
+					query={query}
+					page={pageResult.page}
+					hasMore={pageResult.hasMore}
+					total={pageResult.total}
+					visibleCount={pageResult.rows.length}
+					variant="poster"
+					gridId={gridId}
+				/>
+			</>
+		) : raw.length > 0 ? (
+			<p class="text-sm text-orbit-muted">{filteredEmptyMessage}</p>
+		) : (
+			<p class="text-sm text-orbit-muted">{emptyMessage}</p>
+		)
+	}
+</section>

@@ -1,0 +1,28 @@
+---
+description: Errors, structured logs, metrics, tests
+alwaysApply: true
+---
+
+# Errors, logs, tests
+
+Errors must be explicit. Never catch-and-ignore.
+
+Log useful diagnostics (redact secrets). Return a meaningful error. Preserve retry state.
+
+Distinguish validation, auth, authorization, external API, rate-limit, database, and unexpected errors.
+
+## Logging
+
+Structured logs: what, when, which job/resource/external system, result, duration. Use external IDs, not secrets or full request bodies.
+
+Track: job duration, API latency/errors, TMDb/Radarr/Sonarr requests, 429s, sync duration, DB errors, failed additions.
+
+## Tests
+
+Unit-test business rules: recommendations, ties, preferences, overrides, sync, idempotency, API errors, cache. Do not rely only on E2E.
+
+Security tests: keys never in browser or logs; unauthorized requests fail; invalid IDs rejected; SSRF blocked; no HTML injection; malformed API responses do not crash; rate limiting; no duplicate additions.
+
+Performance tests: large filmographies, many follows/movies/series, concurrent jobs, TMDb 429, slow/failing Arr. Degrade gracefully.
+
+Document architecture, env vars, DB, worker, sync, external APIs, security, deployment, troubleshooting. Update docs when architecture changes.

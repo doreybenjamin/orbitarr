@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CatalogPosterListPage from '../../components/CatalogPosterListPage.astro';
+
+export const prerender = false;
+---
+
+<BaseLayout title="Upcoming · Orbitarr">
+	<CatalogPosterListPage
+		source="upcoming"
+		basePath="/upcoming"
+		kicker="Followed people"
+		title="Upcoming"
+		totalLabel="upcoming"
+		showType
+		showTalent
+		emptyMessage="No upcoming titles in the cache. Open someone you follow to load their filmography."
+		filteredEmptyMessage="No titles match these filters."
+	/>
+</BaseLayout>

@@ -1,0 +1,34 @@
+---
+description: Migrations, constraints, query performance, transactions
+alwaysApply: true
+---
+
+# Database
+
+Schema changes require deterministic, reviewable migrations. Never manually alter production schemas. Never delete production data accidentally. Reverse when practical.
+
+**Deployment**: any PR with a file in `supabase/migrations/` (or a Drizzle schema used in production) must apply the migration to the production database **before** the code is served. See `AGENTS.md`. Never deploy code that references columns missing in production.
+
+Prefer DB constraints over app-only assumptions: unique TMDb IDs, unique Arr external IDs, unique follows, FKs, NOT NULL where appropriate.
+
+## Queries
+
+Every query is intentional. Avoid N+1. Do not query in loops — batch then map in memory. Select only needed columns. Paginate large lists. Inspect query patterns before complex joins.
+
+Likely indexes: `tmdb_id`, external IDs, `talent_id`, `media_id`, `arr_instance_id`, `next_sync_at`, `last_synced_at`, `status`, `type`.
+
+Use transactions for atomic operations (e.g. follow + preferences together). Do not mark a movie added to Radarr until Radarr confirms.
+
+Internal APIs return only what the caller needs. Never return credentials, huge nested entities, or entire filmographies without pagination.
+
+## Production Postgres
+
+Hard-won rules, do not regress:
+
+- All reads and writes go through `runDbOperation(name, fn)` (`src/lib/db/client.ts`), with structured `db_operation` logs.
+- **Forbidden**: `withTimeout()` around DB queries (an application timeout without SQL cancellation causes queueing and `CONNECTION_DESTROYED`). See `architecture.test.ts`.
+- Pool: `max=1` by default (`DB_POOL_MAX`). Avoid `Promise.all` over several DB operations on one SSR page.
+- The SQL `statement_timeout` (3s) is the bound; do not stack JS timeouts on top.
+- URL: on Supabase, `resolveDatabaseUrl()` must target the **transaction pooler** (port 6543), not the session pooler or the direct `db.*.supabase.co` host. Plain PostgreSQL URLs (Docker) are fine.
+- Errors: throw and propagate `DatabaseOperationError`; map to 503/504 in `handleRouteError`; never catch and ignore.
+- Arr snapshots: prefer `loadLocalArrSnapshot()` (one operation) over parallel `listLocalQualityProfiles` + `listLocalTags` calls.

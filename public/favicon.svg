@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="Orbit">
+	<rect width="32" height="32" rx="7" fill="#0a0b0c"/>
+	<ellipse
+		cx="16"
+		cy="16"
+		rx="10.5"
+		ry="3.75"
+		stroke="#3ecfc0"
+		stroke-width="2"
+		transform="rotate(-22 16 16)"
+	/>
+	<circle cx="16" cy="16" r="2.25" fill="#3ecfc0"/>
+	<circle cx="24.5" cy="11.5" r="2.5" fill="#f4b183"/>
+</svg>

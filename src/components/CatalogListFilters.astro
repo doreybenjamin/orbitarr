@@ -1,0 +1,361 @@
+---
+import CatalogTalentFilter from './CatalogTalentFilter.svelte';
+import CatalogGenreFilter from './CatalogGenreFilter.svelte';
+import {
+	ARR_FILTER_SHORT_LABELS,
+	ARR_FILTER_OPTIONS,
+	SORT_LABELS,
+	catalogFilterHref,
+	countActiveCatalogFilters,
+	describeActiveCatalogFilters,
+	type CatalogListFilters,
+	type CatalogSort,
+} from '../lib/catalog/filters';
+
+interface TalentOption {
+	tmdbId: number;
+	name: string;
+}
+
+interface RoleOption {
+	roleType: string;
+	label: string;
+}
+
+interface HiddenField {
+	name: string;
+	value: string;
+}
+
+interface Props {
+	basePath: string;
+	filters: CatalogListFilters;
+	showType?: boolean;
+	showTalent?: boolean;
+	talents?: TalentOption[];
+	showRole?: boolean;
+	roles?: RoleOption[];
+	selectedRole?: string | null;
+	showArr?: boolean;
+	showYear?: boolean;
+	showCountry?: boolean;
+	showGenre?: boolean;
+	years?: number[];
+	countries?: Array<{ code: string; label: string }>;
+	availableGenres?: string[];
+	selectedGenres?: string[];
+	showSort?: boolean;
+	searchName?: string;
+	searchValue?: string;
+	searchPlaceholder?: string;
+	hiddenFields?: HiddenField[];
+	preserveQuery?: Record<string, string | undefined>;
+	sortOptions?: CatalogSort[];
+	defaultSort?: CatalogSort;
+}
+
+const {
+	basePath,
+	filters,
+	showType = false,
+	showTalent = false,
+	talents = [],
+	showRole = false,
+	roles = [],
+	selectedRole = null,
+	showArr = true,
+	showYear = false,
+	showCountry = false,
+	showGenre = false,
+	years = [],
+	countries = [],
+	availableGenres = [],
+	selectedGenres = [],
+	showSort = true,
+	searchName,
+	searchValue = '',
+	searchPlaceholder = 'Search',
+	hiddenFields = [],
+	preserveQuery = {},
+	sortOptions,
+	defaultSort = 'release-asc',
+} = Astro.props;
+
+function filterTabHref(patch: Partial<CatalogListFilters>): string {
+	const href = catalogFilterHref(basePath, filters, patch);
+	const url = new URL(href, 'https://orbit.local');
+	for (const [key, value] of Object.entries(preserveQuery)) {
+		if (value) {
+			url.searchParams.set(key, value);
+		}
+	}
+	const query = url.searchParams.toString();
+	return query ? `${url.pathname}?${query}` : url.pathname;
+}
+
+const arrFilters = ARR_FILTER_OPTIONS;
+const resolvedSortOptions = sortOptions ?? (Object.keys(SORT_LABELS) as CatalogSort[]);
+const selectedTalentName =
+	filters.talentTmdbId != null
+		? (talents.find((talent) => talent.tmdbId === filters.talentTmdbId)?.name ?? '')
+		: '';
+const selectedRoleLabel =
+	selectedRole != null
+		? (roles.find((item) => item.roleType === selectedRole)?.label ?? selectedRole)
+		: null;
+const filterSummary = describeActiveCatalogFilters(filters, {
+	showType,
+	showTalent,
+	showArr,
+	showYear,
+	showCountry,
+	showGenre,
+	showSort,
+	searchValue,
+	selectedGenres,
+	defaultSort,
+	talentName: selectedTalentName || null,
+	roleLabel: selectedRoleLabel,
+});
+const activeCount = countActiveCatalogFilters(filters, {
+	showType,
+	showTalent,
+	showArr,
+	showYear,
+	showCountry,
+	showGenre,
+	showSort,
+	searchValue,
+	selectedGenres,
+	defaultSort,
+});
+const hasSecondaryFilters =
+	(showTalent && talents.length > 0) ||
+	showRole ||
+	showArr ||
+	(showYear && years.length > 0) ||
+	(showCountry && countries.length > 0) ||
+	(showGenre && availableGenres.length > 0) ||
+	showSort ||
+	searchName;
+---
+
+<div class="catalog-list-filters">
+	{
+		showType && (
+			<nav class="filter-tabs catalog-filter-type-tabs" aria-label="Filter by type">
+				<a
+					class:list={['filter-tab', 'filter-tab-type-all', { 'is-active': filters.type === 'all' }]}
+					aria-current={filters.type === 'all' ? 'page' : undefined}
+					href={filterTabHref({ type: 'all' })}
+				>
+					All
+				</a>
+				<a
+					class:list={['filter-tab', 'filter-tab-type-movie', { 'is-active': filters.type === 'movie' }]}
+					aria-current={filters.type === 'movie' ? 'page' : undefined}
+					href={filterTabHref({ type: 'movie' })}
+				>
+					Movies
+				</a>
+				<a
+					class:list={['filter-tab', 'filter-tab-type-series', { 'is-active': filters.type === 'series' }]}
+					aria-current={filters.type === 'series' ? 'page' : undefined}
+					href={filterTabHref({ type: 'series' })}
+				>
+					Series
+				</a>
+			</nav>
+		)
+	}
+
+	{
+		hasSecondaryFilters && (
+			<details class="catalog-filter-panel">
+				<summary class="catalog-filter-summary">
+					<span class="catalog-filter-summary-main">
+						<span class="catalog-filter-summary-title">Filter</span>
+						<span class="catalog-filter-summary-hint">{filterSummary}</span>
+					</span>
+					<span class="catalog-filter-summary-actions">
+						{activeCount > 0 ? <span class="catalog-filter-badge">{activeCount}</span> : null}
+						<span class="catalog-filter-chevron" aria-hidden="true"></span>
+					</span>
+				</summary>
+				<form
+					method="get"
+					action={basePath}
+					class="catalog-filter-form"
+				>
+					{hiddenFields.map((field) => (
+						<input type="hidden" name={field.name} value={field.value} />
+					))}
+					{showType && filters.type !== 'all' ? (
+						<input type="hidden" name="type" value={filters.type} />
+					) : null}
+					{
+						searchName && (
+							<label class="catalog-filter-field catalog-filter-field-search catalog-filter-field-key">
+								<span class="catalog-filter-label">Search</span>
+								<input
+									class="ui-input catalog-filter-search"
+									type="search"
+									name={searchName}
+									value={searchValue}
+									placeholder={searchPlaceholder}
+								/>
+							</label>
+						)
+					}
+					{
+						showTalent && talents.length > 0 && (
+							<div class="catalog-filter-field catalog-filter-field-key catalog-filter-field-talent">
+								<span class="catalog-filter-label">Followed person</span>
+								<CatalogTalentFilter
+									client:load
+									talents={talents}
+									selectedTmdbId={filters.talentTmdbId}
+								/>
+							</div>
+						)
+					}
+					{
+						showRole && roles.length > 0 && (
+							<label class="catalog-filter-field catalog-filter-field-key catalog-filter-field-role">
+								<span class="catalog-filter-label">Role</span>
+								<select name="role" class="ui-select" aria-label="Role">
+									<option value="" selected={selectedRole == null}>
+										All
+									</option>
+									{roles.map((item) => (
+										<option value={item.roleType} selected={selectedRole === item.roleType}>
+											{item.label}
+										</option>
+									))}
+								</select>
+							</label>
+						)
+					}
+					{
+						showArr && (
+							<label class="catalog-filter-field catalog-filter-field-key catalog-filter-field-arr">
+								<span class="catalog-filter-label">*arr status</span>
+								<select name="arr" class="ui-select" aria-label="*arr status">
+									{arrFilters.map((value) => (
+										<option value={value === 'all' ? '' : value} selected={filters.arr === value}>
+											{ARR_FILTER_SHORT_LABELS[value]}
+										</option>
+									))}
+								</select>
+							</label>
+						)
+					}
+					{
+						showYear && years.length > 0 && (
+							<label class="catalog-filter-field catalog-filter-field-key catalog-filter-field-year">
+								<span class="catalog-filter-label">Year</span>
+								<select name="year" class="ui-select" aria-label="Year">
+									<option value="" selected={filters.year == null}>
+										All
+									</option>
+									{years.map((year) => (
+										<option value={year} selected={filters.year === year}>
+											{year}
+										</option>
+									))}
+								</select>
+							</label>
+						)
+					}
+					{
+						showCountry && countries.length > 0 && (
+							<label class="catalog-filter-field catalog-filter-field-key catalog-filter-field-country">
+								<span class="catalog-filter-label">Country of origin</span>
+								<select name="country" class="ui-select" aria-label="Country of origin">
+									<option value="" selected={filters.country == null}>
+										All
+									</option>
+									{countries.map((country) => (
+										<option value={country.code} selected={filters.country === country.code}>
+											{country.label}
+										</option>
+									))}
+								</select>
+							</label>
+						)
+					}
+					{
+						showGenre && availableGenres.length > 0 && (
+							<div class="catalog-filter-field catalog-filter-field-key catalog-filter-field-genre">
+								<span class="catalog-filter-label">Genre</span>
+								<CatalogGenreFilter
+									client:load
+									genres={availableGenres}
+									selectedGenres={selectedGenres}
+								/>
+							</div>
+						)
+					}
+					{
+						showSort && (
+							<label class="catalog-filter-field catalog-filter-field-key catalog-filter-field-sort">
+								<span class="catalog-filter-label">Sort</span>
+								<select name="sort" class="ui-select" aria-label="Sort">
+									{resolvedSortOptions.map((value) => (
+										<option value={value} selected={filters.sort === value}>
+											{SORT_LABELS[value]}
+										</option>
+									))}
+								</select>
+							</label>
+						)
+					}
+					<div class="catalog-filter-actions">
+						{activeCount > 0 ? (
+							<a class="catalog-filter-reset" href={basePath}>Reset</a>
+						) : null}
+					</div>
+				</form>
+			</details>
+		)
+	}
+</div>
+
+<script>
+	const desktopQuery = window.matchMedia('(min-width: 640px)');
+
+	function syncFilterPanels() {
+		for (const panel of document.querySelectorAll<HTMLDetailsElement>('.catalog-filter-panel')) {
+			if (desktopQuery.matches) {
+				panel.setAttribute('open', '');
+			} else if (!panel.dataset.userToggled) {
+				panel.removeAttribute('open');
+			}
+		}
+	}
+
+	syncFilterPanels();
+	desktopQuery.addEventListener('change', syncFilterPanels);
+
+	for (const panel of document.querySelectorAll<HTMLDetailsElement>('.catalog-filter-panel')) {
+		panel.addEventListener('toggle', () => {
+			panel.dataset.userToggled = '1';
+		});
+	}
+
+	for (const form of document.querySelectorAll<HTMLFormElement>('.catalog-filter-form')) {
+		for (const control of form.querySelectorAll<HTMLSelectElement>('select.ui-select')) {
+			control.addEventListener('change', () => {
+				form.requestSubmit();
+			});
+		}
+		for (const input of form.querySelectorAll<HTMLInputElement>('input.catalog-filter-search')) {
+			input.addEventListener('keydown', (event) => {
+				if (event.key === 'Enter') {
+					event.preventDefault();
+					form.requestSubmit();
+				}
+			});
+		}
+	}
+</script>

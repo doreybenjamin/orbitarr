@@ -1,0 +1,196 @@
+---
+import * as Sentry from '@sentry/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AddToArr from '../../components/AddToArr.svelte';
+import PeopleCarousel from '../../components/PeopleCarousel.svelte';
+import TitleMetaStrip from '../../components/TitleMetaStrip.astro';
+import { loadArrSnapshotForUi } from '../../lib/arr/service';
+import { arrPresence, mediaIds, mediaYear, normalizeGenreList, presenceLabel } from '../../lib/format';
+import { headlineCrew, uniqueCreditsByTalent } from '../../lib/media/title-credits';
+import { loadCatalogItemPage, followedTalentTmdbIds } from '../../lib/query/catalog';
+import { logger } from '../../lib/server/logger';
+import { tmdbImageUrl } from '../../lib/tmdb/images';
+
+export const prerender = false;
+
+const tmdbId = Number(Astro.params.tmdbId);
+if (!Number.isInteger(tmdbId) || tmdbId <= 0) {
+	return Astro.redirect('/library?type=movie');
+}
+
+let data: Awaited<ReturnType<typeof loadCatalogItemPage>>;
+let snapshot: Awaited<ReturnType<typeof loadArrSnapshotForUi>> | undefined;
+
+try {
+	const item = await loadCatalogItemPage('movie', tmdbId);
+	if (!item) {
+		return Astro.redirect('/library?type=movie');
+	}
+	data = item;
+	if (!item.arr) {
+		snapshot = await loadArrSnapshotForUi('radarr');
+	}
+} catch (error) {
+	logger.error({ tmdbId, err: error }, 'movie page failed');
+	if (
+		!(error instanceof Error && (error.message.includes('DATABASE_URL') || error.message.includes('POSTGRES_URL'))) // pragma: allowlist secret
+	) {
+		Sentry.captureException(error);
+	}
+	return Astro.redirect('/library?type=movie');
+}
+
+const poster = tmdbImageUrl(data.item.posterPath, 'w342');
+const backdrop = tmdbImageUrl(data.item.backdropPath, 'w780');
+const inArr = Boolean(data.arr);
+const presence = arrPresence({
+	hasFile: data.arr?.hasFile ?? null,
+	arrStatus: data.arr?.status ?? null,
+	releaseDate: data.item.releaseDate,
+	firstAirDate: data.item.firstAirDate,
+	status: data.item.status,
+});
+const headlines = headlineCrew(data.credits);
+const genres = normalizeGenreList(data.item.genres);
+const cast = uniqueCreditsByTalent(data.credits.filter((credit) => credit.creditType === 'cast'));
+const crew = uniqueCreditsByTalent(data.credits.filter((credit) => credit.creditType === 'crew'));
+const followedTmdbIds = await followedTalentTmdbIds(data.credits.map((credit) => credit.talent.tmdbId));
+const selectedTagIds: string[] = [];
+const original =
+	data.item.originalTitle && data.item.originalTitle !== data.item.title ? data.item.originalTitle : null;
+---
+
+<BaseLayout title={`${data.item.title} · Orbitarr`}>
+	<section class="space-y-10">
+		<div class="hero">
+			{
+				backdrop && (
+					<img
+						class="hero-backdrop"
+						src={backdrop}
+						alt=""
+						width="780"
+						height="439"
+					/>
+				)
+			}
+			<div class="hero-body">
+				{
+					poster && (
+						<img
+							class="hero-poster h-80 w-52 shrink-0"
+							src={poster}
+							alt=""
+							width="208"
+							height="320"
+							decoding="async"
+						/>
+					)
+				}
+				<div class="hero-copy min-w-0">
+					<p class="section-kicker">Movie</p>
+					<h1 class="page-title">{data.item.title}</h1>
+					{original && <p class="hero-original">{original}</p>}
+					<TitleMetaStrip
+						year={mediaYear(data.item)}
+						voteAverage={data.item.voteAverage}
+						runtime={data.item.runtime}
+						genres={genres}
+						presence={presenceLabel(presence)}
+						profileName={data.arr?.profileName}
+						qualityName={data.arr?.qualityName}
+						ids={mediaIds(data.item)}
+					/>
+					{
+						headlines.length > 0 && (
+							<dl class="title-credits">
+								{headlines.map((row) => (
+									<div class="title-credits-row">
+										<dt>{row.label}</dt>
+										<dd>
+											{row.people.map((person, index) => (
+												<>
+													{index > 0 ? ', ' : ''}
+													<a
+														class:list={[
+															'title-credit-link',
+															{ 'is-followed': followedTmdbIds.has(person.tmdbId) },
+														]}
+														href={`/talent/${person.tmdbId}`}
+													>
+														{person.name}
+													</a>
+												</>
+											))}
+										</dd>
+									</div>
+								))}
+							</dl>
+						)
+					}
+					{
+						data.item.overview && (
+							<p class="hero-overview">{data.item.overview}</p>
+						)
+					}
+					{
+						!inArr && snapshot && (
+							<AddToArr
+								client:load
+								type="movie"
+								tmdbId={data.item.tmdbId}
+								inLibrary={false}
+								presence={presence}
+								qualityName={null}
+								currentProfileId=""
+								currentTagIds={selectedTagIds}
+								profiles={snapshot.qualityProfiles.flatMap((profile) =>
+									profile.id ? [{ id: profile.id, name: profile.name }] : [],
+								)}
+								tags={snapshot.tags.flatMap((tag) => (tag.id ? [{ id: tag.id, label: tag.label }] : []))}
+							/>
+						)
+					}
+				</div>
+			</div>
+		</div>
+		{
+			cast.length > 0 && (
+				<section>
+					<div class="section-heading">
+						<h2>Cast</h2>
+					</div>
+					<PeopleCarousel
+						client:visible
+						people={cast.map((credit) => ({
+							href: `/talent/${credit.talent.tmdbId}`,
+							name: credit.talent.name,
+							profilePath: credit.talent.profilePath,
+							meta: credit.character || credit.creditType,
+							followed: followedTmdbIds.has(credit.talent.tmdbId),
+						}))}
+					/>
+				</section>
+			)
+		}
+		{
+			crew.length > 0 && (
+				<section>
+					<div class="section-heading">
+						<h2>Crew</h2>
+					</div>
+					<PeopleCarousel
+						client:visible
+						people={crew.map((credit) => ({
+							href: `/talent/${credit.talent.tmdbId}`,
+							name: credit.talent.name,
+							profilePath: credit.talent.profilePath,
+							meta: credit.job || credit.creditType,
+							followed: followedTmdbIds.has(credit.talent.tmdbId),
+						}))}
+					/>
+				</section>
+			)
+		}
+	</section>
+</BaseLayout>

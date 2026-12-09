@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Pager from '../../components/Pager.astro';
+import { describeActivity } from '../../lib/activity';
+import { listActivity, PAGE_SIZE } from '../../lib/query/catalog';
+import { parsePage } from '../../lib/query/pagination';
+
+export const prerender = false;
+
+const page = parsePage(Astro.url.searchParams.get('page'));
+const { total, rows } = await listActivity(page);
+const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+---
+
+<BaseLayout title="Activity · Orbitarr">
+	<section class="space-y-8">
+		<div>
+			<p class="section-kicker">History</p>
+			<h1 class="page-title">Activity</h1>
+			<p class="page-lead">
+				Follows, discoveries, and *arr additions. Automatic additions include the title and the reason.
+			</p>
+		</div>
+		{
+			rows.length === 0 ? (
+				<p class="text-sm text-orbit-muted">Nothing recorded yet.</p>
+			) : (
+				<ul class="activity-list">
+					{rows.map((event) => (
+						<li>
+							<p>{describeActivity(event.action, event.detail)}</p>
+							<p class="text-sm text-orbit-muted">{event.createdAt.toLocaleString('en')}</p>
+						</li>
+					))}
+				</ul>
+			)
+		}
+		<Pager
+			page={page}
+			totalPages={totalPages}
+			prevHref={page > 1 ? `/activity?page=${page - 1}` : undefined}
+			nextHref={page < totalPages ? `/activity?page=${page + 1}` : undefined}
+		/>
+	</section>
+</BaseLayout>

@@ -1,0 +1,219 @@
+---
+import '../styles/global.css';
+import GlobalSearch from '../components/GlobalSearch.svelte';
+import { isAuthConfigured, isValidSessionToken, readSessionCookie } from '../lib/server/auth';
+import { loadTmdbCredentialStatus } from '../lib/settings/service-credentials';
+
+interface Props {
+	title?: string;
+	hideNav?: boolean;
+}
+
+const { title = 'Orbitarr', hideNav = false } = Astro.props;
+const loggedIn =
+	(await isAuthConfigured()) && isValidSessionToken(readSessionCookie(Astro.request.headers.get('cookie')));
+const pathname = Astro.url.pathname;
+const search = Astro.url.searchParams;
+const libraryType = search.get('type');
+
+const homeActive = pathname === '/';
+const talentActive = pathname.startsWith('/talent');
+const libraryActive =
+	pathname.startsWith('/library') ||
+	pathname.startsWith('/movies') ||
+	pathname.startsWith('/series') ||
+	pathname.startsWith('/hidden');
+const moviesActive =
+	pathname.startsWith('/movies') || (pathname.startsWith('/library') && libraryType !== 'series');
+const seriesActive =
+	pathname.startsWith('/series') || (pathname.startsWith('/library') && libraryType === 'series');
+const hiddenActive = pathname.startsWith('/hidden');
+const activityActive = pathname.startsWith('/activity');
+const settingsActive = pathname.startsWith('/settings');
+let showTmdbSetup = false;
+if (loggedIn && !settingsActive && !hideNav) {
+	const tmdbCredentials = await loadTmdbCredentialStatus();
+	showTmdbSetup = !tmdbCredentials.configured;
+}
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content="Keep track of the talent behind what you watch." />
+		<title>{title}</title>
+		<style is:inline>
+			/* FOUC home uniquement — ne pas cibler .poster-grid global (écrase le layout bureau). */
+			.poster-home-upcoming-preview.poster-home-upcoming-grid {
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				width: 100%;
+				max-width: 100%;
+				overflow: hidden;
+			}
+			.poster-home-upcoming-grid > .poster-stack > .poster-card > .poster-art {
+				display: block;
+				overflow: hidden;
+				aspect-ratio: 2 / 3;
+			}
+			.poster-home-upcoming-grid > .poster-stack > .poster-card > .poster-art img,
+			.poster-home-upcoming-grid > .poster-stack > .poster-card > .poster-art .poster-fallback {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+			}
+		</style>
+	</head>
+	<body class="min-h-screen bg-orbit-ink text-orbit-paper antialiased">
+		{
+			hideNav ? (
+				<div class="login-shell">
+					<slot />
+				</div>
+			) : (
+				<div class="app-root">
+					<input class="nav-toggle" id="orbit-nav" type="checkbox" />
+					<label class="nav-scrim md:hidden" for="orbit-nav">
+						<span class="sr-only">Fermer le menu</span>
+					</label>
+					<div class="app-frame has-nav">
+					<aside class="sidebar">
+						<label class="nav-close md:hidden" for="orbit-nav" aria-label="Fermer le menu">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+								<path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+							</svg>
+						</label>
+						<p class="sidebar-mobile-title md:hidden">Options</p>
+						<a class="sidebar-brand" href="/">Orbitarr</a>
+						<nav class="sidebar-nav" aria-label="Principal">
+							<a class:list={['sidebar-link', 'sidebar-link-primary', homeActive && 'is-active']} href="/" aria-current={homeActive ? 'page' : undefined}>
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+									<path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z" stroke-linejoin="round" />
+								</svg>
+								Home
+							</a>
+							<a class:list={['sidebar-link', 'sidebar-link-primary', talentActive && 'is-active']} href="/talent" aria-current={talentActive ? 'page' : undefined}>
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+									<circle cx="12" cy="8" r="3.2" />
+									<path d="M5.5 19.2c.8-3.1 3.4-5 6.5-5s5.7 1.9 6.5 5" stroke-linecap="round" />
+								</svg>
+								Talent
+							</a>
+							<a class:list={['sidebar-link', 'sidebar-link-primary', libraryActive && 'is-active']} href="/library" aria-current={libraryActive && !hiddenActive ? 'page' : undefined}>
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+									<rect x="4" y="5" width="16" height="14" rx="2" />
+									<path d="M8 9h8M8 13h5" stroke-linecap="round" />
+								</svg>
+								Library
+							</a>
+							<div class="sidebar-subnav">
+								<a class:list={[moviesActive && !hiddenActive && 'is-active']} href="/library?type=movie" aria-current={moviesActive && !hiddenActive ? 'page' : undefined}>
+									Movies
+								</a>
+								<a class:list={[seriesActive && 'is-active']} href="/library?type=series" aria-current={seriesActive ? 'page' : undefined}>
+									Series
+								</a>
+								<a class:list={[hiddenActive && 'is-active']} href="/hidden" aria-current={hiddenActive ? 'page' : undefined}>
+									Hidden
+								</a>
+							</div>
+							<a class:list={['sidebar-link', 'sidebar-link-primary', activityActive && 'is-active']} href="/activity" aria-current={activityActive ? 'page' : undefined}>
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+									<path d="M5 12h3l2-6 4 12 2-6h3" stroke-linecap="round" stroke-linejoin="round" />
+								</svg>
+								Activity
+							</a>
+						</nav>
+						<div class="sidebar-spacer sidebar-spacer-desktop"></div>
+						<div class="sidebar-footer">
+							<a class:list={['sidebar-link', settingsActive && 'is-active']} href="/settings" aria-current={settingsActive ? 'page' : undefined}>
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+									<circle cx="12" cy="12" r="3" />
+									<path d="M12 4.5v1.4M12 18.1v1.4M4.5 12h1.4M18.1 12h1.4M6.4 6.4l1 1M16.6 16.6l1 1M17.6 6.4l-1 1M7.4 16.6l-1 1" stroke-linecap="round" />
+								</svg>
+								Settings
+							</a>
+							{loggedIn && (
+								<form method="post" action="/api/auth/logout">
+									<button type="submit">
+										<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+											<path d="M10 7V5a1 1 0 0 1 1-1h8v16h-8a1 1 0 0 1-1-1v-2" stroke-linejoin="round" />
+											<path d="M4 12h11M12 8l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+										</svg>
+										Log out
+									</button>
+								</form>
+							)}
+						</div>
+					</aside>
+					<div class="app-main">
+						<header class="app-top">
+							<div class="app-top-search">
+								<GlobalSearch client:idle compact={true} />
+							</div>
+						</header>
+						<main class="app-content">
+							{showTmdbSetup && (
+								<p class="ui-panel mb-6 text-sm text-orbit-warn" role="status">
+									TMDB is not configured yet.
+									<a class="text-orbit-paper" href="/settings">Add a token or API key in Settings</a>
+									to search and sync. Radarr and Sonarr keys are saved there too, encrypted.
+								</p>
+							)}
+							<slot />
+						</main>
+					</div>
+					</div>
+					<nav class="mobile-bottom-nav md:hidden" aria-label="Main navigation">
+						<a class:list={['mobile-nav-item', homeActive && 'is-active']} href="/" aria-current={homeActive ? 'page' : undefined}>
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+								<path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z" stroke-linejoin="round" />
+							</svg>
+							<span>Home</span>
+						</a>
+						<a class:list={['mobile-nav-item', talentActive && 'is-active']} href="/talent" aria-current={talentActive ? 'page' : undefined}>
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+								<circle cx="12" cy="8" r="3.2" />
+								<path d="M5.5 19.2c.8-3.1 3.4-5 6.5-5s5.7 1.9 6.5 5" stroke-linecap="round" />
+							</svg>
+							<span>Talent</span>
+						</a>
+						<a class:list={['mobile-nav-item', libraryActive && 'is-active']} href="/library" aria-current={libraryActive && !hiddenActive ? 'page' : undefined}>
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+								<rect x="4" y="5" width="16" height="14" rx="2" />
+								<path d="M8 9h8M8 13h5" stroke-linecap="round" />
+							</svg>
+							<span>Library</span>
+						</a>
+						<a class:list={['mobile-nav-item', activityActive && 'is-active']} href="/activity" aria-current={activityActive ? 'page' : undefined}>
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+								<path d="M5 12h3l2-6 4 12 2-6h3" stroke-linecap="round" stroke-linejoin="round" />
+							</svg>
+							<span>Activity</span>
+						</a>
+						<label class="mobile-nav-more" for="orbit-nav" aria-label="Options">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+								<path d="M5 7h14M5 12h14M5 17h14" stroke-linecap="round" />
+							</svg>
+							<span>Plus</span>
+						</label>
+					</nav>
+				</div>
+			)
+		}
+		<script is:inline>
+			for (const control of document.querySelectorAll('.sidebar a, .sidebar button[type="submit"]')) {
+				control.addEventListener('click', () => {
+					const toggle = document.getElementById('orbit-nav');
+					if (toggle instanceof HTMLInputElement) {
+						toggle.checked = false;
+					}
+				});
+			}
+		</script>
+	</body>
+</html>

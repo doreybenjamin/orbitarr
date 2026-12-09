@@ -1,0 +1,37 @@
+---
+description: Astro SSR, Svelte 5, a11y, images, lists, async UI state
+globs: "**/*.{astro,svelte}"
+alwaysApply: false
+---
+
+# UI
+
+Prefer Astro SSR. Use Svelte only where interactivity is required. Do not hydrate static content.
+
+Before a component: does it need to be interactive? Can Astro render it? Does it need Svelte? Extra hydration? Can it be smaller? Keyboard accessible?
+
+Page-level data is fetched once and passed down. Do not fetch the same resource from multiple components.
+
+## Svelte 5
+
+Use `$state`, `$derived`, `$effect`. Use `$effect` only for real side effects — not to derive state. Avoid circular reactivity and oversized components.
+
+Avoid unnecessary `$effect`, event listeners, timers, and polling. Never poll when a scheduled server job can solve it.
+
+## Lists and images
+
+Paginate or progressively load filmographies. Do not load every credit on the dashboard. Virtualize only when necessary.
+
+Use responsive sizes, lazy-load below the fold, placeholders, optimized formats. Do not load full-res TMDb images or preload dozens of posters.
+
+## UX
+
+Async actions need loading, success, and error states (Follow, Add to Arr, profile/tags, Refresh).
+
+For Radarr/Sonarr UI: `orbitarr-arr-ui.mdc`. For SSR loaders, DB queue, detail hydration: `orbitarr-ssr-pages.mdc` + `orbitarr-database.mdc`.
+
+Confirm destructive actions: unfollow, disconnect Arr, delete config/local data. Never accidentally remove media from Arr.
+
+If an external service is down, stay usable with stale local data and a clear status (e.g. “Radarr unavailable — last sync 15 minutes ago”) plus “Sync now”. Do not invalidate local data.
+
+Keyboard accessible: semantic HTML, buttons, labels, focus states. ARIA only when needed. Responsive: desktop, tablet, mobile.

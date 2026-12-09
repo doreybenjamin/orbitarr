@@ -1,0 +1,33 @@
+---
+import PosterCard from './PosterCard.astro';
+import { HOME_UPCOMING_MOBILE_MAX_ITEMS } from '../lib/catalog/home-upcoming-layout';
+import type { SerializedPosterCard } from '../lib/catalog/serialize';
+
+interface Props {
+	items: SerializedPosterCard[];
+	eager?: boolean;
+}
+
+const { items, eager = false } = Astro.props;
+/** CSS clips overflow; cap HTML size for wide grids (6 cols × 2 rows). */
+const displayItems = items.slice(0, HOME_UPCOMING_MOBILE_MAX_ITEMS);
+---
+
+<div class="poster-home-upcoming-preview poster-home-upcoming-grid">
+	{
+		displayItems.map((item, index) => (
+			<PosterCard
+				href={item.href}
+				title={item.title}
+				posterPath={item.posterPath}
+				meta={item.meta}
+				badgeLabel={item.badgeLabel}
+				badgeClass={item.badgeClass}
+				talent={item.talent}
+				extraFollowedTalents={item.extraFollowedTalents}
+				ratingLabel={item.ratingLabel}
+				eager={eager && index < 4}
+			/>
+		))
+	}
+</div>

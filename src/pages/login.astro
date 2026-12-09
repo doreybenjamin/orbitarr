@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LoginForm from '../components/LoginForm.svelte';
+
+export const prerender = false;
+---
+
+<BaseLayout title="Sign in · Orbitarr" hideNav>
+	<p class="text-sm font-semibold tracking-wide text-orbit-accent">Orbitarr</p>
+	<h1 class="page-title mt-3">Sign in</h1>
+	<p class="page-lead mb-6">Household access to this Orbitarr instance.</p>
+	<LoginForm client:load />
+</BaseLayout>

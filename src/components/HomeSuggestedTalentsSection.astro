@@ -1,0 +1,32 @@
+---
+import PeopleCarousel from './PeopleCarousel.svelte';
+import { suggestedTalentCardMeta } from '../lib/format';
+import type { SuggestedTalentCollaborator } from '../lib/query/catalog';
+
+interface Props {
+	items: SuggestedTalentCollaborator[];
+}
+
+const { items } = Astro.props;
+
+const people = items.map(({ talent, collabCount }) => ({
+	href: `/talent/${talent.tmdbId}`,
+	name: talent.name,
+	profilePath: talent.profilePath,
+	meta: suggestedTalentCardMeta(collabCount),
+}));
+---
+
+{
+	people.length >= 2 && (
+		<section>
+			<PeopleCarousel
+				client:visible
+				heading="Discover — collaborations with people you follow"
+				navPlacement="header"
+				ariaLabel="People to discover"
+				{people}
+			/>
+		</section>
+	)
+}

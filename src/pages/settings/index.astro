@@ -1,0 +1,73 @@
+---
+import * as Sentry from '@sentry/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SettingsPanel from '../../components/SettingsPanel.svelte';
+import type { ArrSnapshot } from '../../lib/arr/public';
+import { loadArrSnapshotForUi } from '../../lib/arr/service';
+import { dashboardStats } from '../../lib/query/catalog';
+import { loadTmdbCredentialStatus } from '../../lib/settings/service-credentials';
+import { loadTmdbLanguageState } from '../../lib/settings/tmdb-language';
+import { TMDB_CONTENT_LANGUAGES } from '../../lib/tmdb/language';
+
+export const prerender = false;
+
+const EMPTY_ARR: ArrSnapshot = { instance: null, qualityProfiles: [], tags: [] };
+
+let loadError: string | null = null;
+let radarr: ArrSnapshot = { instance: null, qualityProfiles: [], tags: [] };
+let sonarr: ArrSnapshot = { instance: null, qualityProfiles: [], tags: [] };
+let jobs: Array<{
+	id: string;
+	jobType: string;
+	status: string;
+	completedAt: string | null;
+	error: string | null;
+}> = [];
+
+const tmdbCredentials = await loadTmdbCredentialStatus();
+const tmdbLanguageState = await loadTmdbLanguageState();
+
+try {
+	radarr = await loadArrSnapshotForUi('radarr');
+	sonarr = await loadArrSnapshotForUi('sonarr');
+	const stats = await dashboardStats();
+	jobs = stats.jobs.map((job) => ({
+		id: job.id,
+		jobType: job.jobType,
+		status: job.status,
+		completedAt: job.completedAt?.toISOString() ?? null,
+		error: job.error,
+	}));
+} catch (error) {
+	const isConfigError = error instanceof Error && /DATABASE_URL|POSTGRES_URL/.test(error.message);
+	if (!isConfigError) {
+		Sentry.captureException(error);
+	}
+	loadError = isConfigError
+		? 'The database is not configured.'
+		: 'Arr settings could not be loaded.';
+}
+---
+
+<BaseLayout title="Settings · Orbitarr">
+	<div class="max-w-3xl space-y-8">
+		<p class="section-kicker">Settings</p>
+		<h1 class="page-title">Connections</h1>
+		<p class="page-lead">
+			Configure metadata and your Radarr / Sonarr instances. Secrets stay on the server.
+		</p>
+		<SettingsPanel
+			client:load
+			tmdbConfigured={tmdbCredentials.configured}
+			tmdbAccessToken={tmdbCredentials.accessToken}
+			tmdbApiKey={tmdbCredentials.apiKey}
+			tmdbLanguage={tmdbLanguageState.language}
+			tmdbLanguageSource={tmdbLanguageState.source}
+			tmdbLanguages={[...TMDB_CONTENT_LANGUAGES]}
+			radarr={radarr}
+			sonarr={sonarr}
+			loadError={loadError}
+			jobs={jobs}
+		/>
+	</div>
+</BaseLayout>

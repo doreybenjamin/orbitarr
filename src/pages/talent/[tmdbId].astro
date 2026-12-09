@@ -1,0 +1,305 @@
+---
+import * as Sentry from '@sentry/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CatalogListFilters from '../../components/CatalogListFilters.astro';
+import FilmographyPending from '../../components/FilmographyPending.svelte';
+import FollowControls from '../../components/FollowControls.svelte';
+import Pager from '../../components/Pager.astro';
+import PosterCard from '../../components/PosterCard.astro';
+import { arrBadge, mediaCardMeta, mediaPath, posterTalentProps, posterRatingLabel } from '../../lib/format';
+import { parseArrFilter, parseCatalogGenres, parseCatalogSort, parseCatalogYear, resolveCatalogGenres, UPCOMING_SORT_OPTIONS, TALENT_FILMOGRAPHY_DEFAULT_SORT } from '../../lib/catalog/filters';
+import {
+	loadTalentPageOverview,
+	listTalentFilmography,
+	listTalentFilmographyGenres,
+	listTalentFilmographyYears,
+	listUpcomingForTalent,
+	enrichOtherFollowedTalents,
+	PAGE_SIZE,
+} from '../../lib/query/catalog';
+import { parsePage } from '../../lib/query/pagination';
+import { DatabaseOperationError } from '../../lib/db/client';
+import { logger } from '../../lib/server/logger';
+import { ensureTalentFilmographyLoaded } from '../../lib/talent/filmography';
+import { isTalentRoleType, TALENT_ROLE_LABELS, TALENT_ROLE_TYPES } from '../../lib/talent/roles';
+import { tmdbImageUrl } from '../../lib/tmdb/images';
+
+export const prerender = false;
+
+const tmdbId = Number(Astro.params.tmdbId);
+if (!Number.isInteger(tmdbId) || tmdbId <= 0) {
+	return Astro.redirect('/talent');
+}
+
+let overview = await loadTalentPageOverview(tmdbId);
+if (!overview) {
+	return Astro.redirect('/talent');
+}
+let { talent, follow, roles } = overview;
+const needsFilmographySync = !talent.lastSyncedAt;
+
+let filmographyStatus: 'ready' | 'pending' | 'failed' = 'ready';
+try {
+	filmographyStatus = await ensureTalentFilmographyLoaded(talent);
+	if (needsFilmographySync && filmographyStatus === 'ready') {
+		const refreshed = await loadTalentPageOverview(tmdbId);
+		if (refreshed) {
+			({ talent, follow, roles } = refreshed);
+		}
+	}
+} catch (error) {
+	logger.warn({ tmdbId, err: error }, 'talent page skipped filmography load');
+	filmographyStatus = 'failed';
+}
+
+const kindParam = Astro.url.searchParams.get('type');
+const kind = kindParam === 'movie' || kindParam === 'series' ? kindParam : undefined;
+const roleParam = Astro.url.searchParams.get('role');
+const role = roleParam && isTalentRoleType(roleParam) ? roleParam : undefined;
+const arr = parseArrFilter(Astro.url.searchParams.get('arr'));
+const year = parseCatalogYear(Astro.url.searchParams.get('year'));
+const sort = parseCatalogSort(Astro.url.searchParams.get('sort'), TALENT_FILMOGRAPHY_DEFAULT_SORT);
+const page = parsePage(Astro.url.searchParams.get('page'));
+
+let filmographyYears: number[] = [];
+let filmographyGenres: string[] = [];
+let selectedGenres: string[] = [];
+
+let credits = { total: 0, rows: [] as Awaited<ReturnType<typeof listTalentFilmography>>['rows'] };
+let upcoming = [] as Awaited<ReturnType<typeof listUpcomingForTalent>>;
+let catalogLoadFailed = false;
+try {
+	filmographyYears = await listTalentFilmographyYears(talent.id);
+	filmographyGenres = await listTalentFilmographyGenres(talent.id);
+	selectedGenres = resolveCatalogGenres(parseCatalogGenres(Astro.url.searchParams), filmographyGenres);
+	credits = await listTalentFilmography(talent.id, page, kind, role, arr, year, sort, selectedGenres);
+	upcoming = await listUpcomingForTalent(talent.id, 24, follow);
+	credits = {
+		...credits,
+		rows: await enrichOtherFollowedTalents(credits.rows, talent.id),
+	};
+	upcoming = await enrichOtherFollowedTalents(upcoming, talent.id);
+} catch (error) {
+	catalogLoadFailed = true;
+	logger.warn({ tmdbId, err: error }, 'talent page catalog load failed');
+	if (!(error instanceof DatabaseOperationError)) {
+		Sentry.captureException(error);
+	}
+}
+
+const totalPages = Math.max(1, Math.ceil(credits.total / PAGE_SIZE));
+const roleRank = new Map(TALENT_ROLE_TYPES.map((item, index) => [item, index]));
+const sortedRoles = [...roles].sort(
+	(a, b) => (roleRank.get(a.roleType) ?? 99) - (roleRank.get(b.roleType) ?? 99),
+);
+const photo = tmdbImageUrl(talent.profilePath, 'w342');
+function filmographyHref(opts: {
+	type?: typeof kind;
+	role?: typeof role;
+	arr?: typeof arr;
+	year?: number | null;
+	genres?: string[];
+	sort?: typeof sort;
+	page?: number;
+} = {}) {
+	const nextType = 'type' in opts ? opts.type : kind;
+	const nextRole = 'role' in opts ? opts.role : role;
+	const nextArr = 'arr' in opts ? opts.arr : arr;
+	const nextYear = 'year' in opts ? opts.year : year;
+	const nextGenres = 'genres' in opts ? opts.genres : selectedGenres;
+	const nextSort = 'sort' in opts ? opts.sort : sort;
+	const nextPage = opts.page;
+	const params = new URLSearchParams();
+	if (nextType) {
+		params.set('type', nextType);
+	}
+	if (nextRole) {
+		params.set('role', nextRole);
+	}
+	if (nextArr && nextArr !== 'all') {
+		params.set('arr', nextArr);
+	}
+	if (nextYear != null) {
+		params.set('year', String(nextYear));
+	}
+	for (const genre of nextGenres ?? []) {
+		params.append('genre', genre);
+	}
+	if (nextSort && nextSort !== TALENT_FILMOGRAPHY_DEFAULT_SORT) {
+		params.set('sort', nextSort);
+	}
+	if (nextPage && nextPage > 1) {
+		params.set('page', String(nextPage));
+	}
+	const query = params.toString();
+	return query ? `/talent/${tmdbId}?${query}` : `/talent/${tmdbId}`;
+}
+
+const filmographyRoles = sortedRoles.map((item) => ({
+	roleType: item.roleType,
+	label: TALENT_ROLE_LABELS[item.roleType] ?? item.roleType,
+}));
+---
+
+<BaseLayout title={`${talent.name} · Orbitarr`}>
+	<section class="space-y-10">
+		<div class="talent-header">
+			{
+				photo && (
+					<img
+						class="talent-photo"
+						src={photo}
+						alt={talent.name}
+						width="160"
+						height="160"
+						decoding="async"
+					/>
+				)
+			}
+			<div class="min-w-0 flex-1 space-y-3">
+				<p class="section-kicker">Talent</p>
+				<h1 class="page-title">{talent.name}</h1>
+				{
+					sortedRoles.length > 0 ? (
+						<p class="text-sm text-orbit-muted">
+							{sortedRoles.map((item) => TALENT_ROLE_LABELS[item.roleType] ?? item.roleType).join(' · ')}
+						</p>
+					) : talent.knownForDepartment ? (
+						<p class="text-sm text-orbit-muted">{talent.knownForDepartment}</p>
+					) : null
+				}
+				{
+					talent.biography && (
+						<p class="talent-bio whitespace-pre-wrap text-sm leading-relaxed text-orbit-muted">
+							{talent.biography}
+						</p>
+					)
+				}
+				<FollowControls
+					client:load
+					talentId={talent.id}
+					tmdbId={talent.tmdbId}
+					followed={Boolean(follow)}
+				/>
+			</div>
+		</div>
+
+		{
+			upcoming.length > 0 && (
+				<section class="space-y-4">
+					<div class="section-heading">
+						<h2>Upcoming releases</h2>
+					</div>
+					<div class="poster-grid">
+						{upcoming.map((row, index) => {
+							const talentProps = posterTalentProps(row as Parameters<typeof posterTalentProps>[0]);
+							return (
+								<PosterCard
+									href={mediaPath(row.media.type, row.media.tmdbId)}
+									title={row.media.title}
+									posterPath={row.media.posterPath}
+									meta={mediaCardMeta(
+										row.media,
+										row.character || row.job || (row.media.type === 'movie' ? 'Movie' : 'Series'),
+									)}
+									badge={arrBadge(row)}
+									eager={index < 6}
+									talent={talentProps?.talent}
+									extraFollowedTalents={talentProps?.extraFollowedTalents}
+									ratingLabel={posterRatingLabel(row.media)}
+								/>
+							);
+						})}
+					</div>
+				</section>
+			)
+		}
+
+		<div class="space-y-5">
+			<div class="space-y-4">
+				<h2 class="text-xl font-semibold tracking-tight">Filmography</h2>
+				<CatalogListFilters
+					basePath={`/talent/${tmdbId}`}
+					filters={{
+						type: kind ?? 'all',
+						talentTmdbId: null,
+						arr,
+						year,
+						country: null,
+						sort,
+					}}
+					showType
+					showRole={filmographyRoles.length > 0}
+					roles={filmographyRoles}
+					selectedRole={role ?? null}
+					showArr
+					showYear={filmographyYears.length > 0}
+					years={filmographyYears}
+					showGenre={filmographyGenres.length > 0}
+					availableGenres={filmographyGenres}
+					selectedGenres={selectedGenres}
+					sortOptions={UPCOMING_SORT_OPTIONS}
+					defaultSort={TALENT_FILMOGRAPHY_DEFAULT_SORT}
+					preserveQuery={{
+						...(role ? { role } : {}),
+					}}
+				/>
+			</div>
+			{
+				catalogLoadFailed ? (
+					<p class="text-sm text-orbit-warn" role="status">
+						The filmography could not be loaded right now. Try again in a moment.
+					</p>
+				) : credits.rows.length === 0 ? (
+					<div class="space-y-2">
+						<p class="text-sm text-orbit-muted">
+							{role || selectedGenres.length > 0
+								? 'No titles match these filters right now.'
+								: filmographyStatus === 'ready'
+									? 'No titles yet.'
+									: 'The filmography is still loading.'}
+						</p>
+						{!role && selectedGenres.length === 0 && filmographyStatus !== 'ready' ? <FilmographyPending client:load /> : null}
+					</div>
+				) : (
+					<>
+						<script is:inline>
+							try {
+								sessionStorage.removeItem(
+									`orbit-filmography-pending:${location.pathname}`,
+								);
+							} catch (_) {}
+						</script>
+						<div class="poster-grid">
+							{credits.rows.map((row, index) => {
+								const talentProps = posterTalentProps(row as Parameters<typeof posterTalentProps>[0]);
+								return (
+									<PosterCard
+										href={mediaPath(row.media.type, row.media.tmdbId)}
+										title={row.media.title}
+										posterPath={row.media.posterPath}
+										meta={mediaCardMeta(
+											row.media,
+											row.character || row.job || (row.media.type === 'movie' ? 'Movie' : 'Series'),
+										)}
+										badge={arrBadge(row)}
+										eager={index < 6}
+										talent={talentProps?.talent}
+										extraFollowedTalents={talentProps?.extraFollowedTalents}
+										ratingLabel={posterRatingLabel(row.media)}
+									/>
+								);
+							})}
+						</div>
+						<Pager
+							page={page}
+							totalPages={totalPages}
+							prevHref={page > 1 ? filmographyHref({ page: page - 1 }) : undefined}
+							nextHref={page < totalPages ? filmographyHref({ page: page + 1 }) : undefined}
+						/>
+					</>
+				)
+			}
+		</div>
+	</section>
+</BaseLayout>

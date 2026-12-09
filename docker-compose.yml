@@ -1,0 +1,75 @@
+# Orbitarr, self-hosted: web app + background worker + Postgres. No .env needed:
+#   docker compose up -d --build
+# The database is only reachable on the internal Compose network (no password, no published port).
+# The encryption key and session secret are generated into the orbitarr-data volume.
+# On first visit, Orbitarr asks you to choose the sign-in password.
+name: orbitarr
+
+x-orbitarr-env: &orbitarr-env
+  DATABASE_URL: postgres://orbitarr@db:5432/orbitarr
+  # Optional overrides (a value set here beats the one saved in Settings), via a .env file:
+  TMDB_ACCESS_TOKEN: ${TMDB_ACCESS_TOKEN:-}
+  TMDB_API_KEY: ${TMDB_API_KEY:-}
+  TMDB_LANGUAGE: ${TMDB_LANGUAGE:-}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: orbitarr
+      POSTGRES_DB: orbitarr
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - orbitarr-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orbitarr -d orbitarr"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build: &orbitarr-build
+      context: .
+    image: orbitarr:local
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: orbitarr
+      PGDATABASE: orbitarr
+    entrypoint: ["sh", "docker/migrate.sh"]
+    restart: "no"
+
+  web:
+    build: *orbitarr-build
+    image: orbitarr:local
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment: *orbitarr-env
+    volumes:
+      - orbitarr-data:/data
+    ports:
+      - "${ORBITARR_PORT:-4321}:4321"
+
+  worker:
+    build: *orbitarr-build
+    image: orbitarr:local
+    command: ["node_modules/.bin/tsx", "src/worker/index.ts"]
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment: *orbitarr-env
+    volumes:
+      - orbitarr-data:/data
+
+volumes:
+  orbitarr-db:
+  orbitarr-data:

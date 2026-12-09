@@ -1,0 +1,15 @@
+---
+description: Strict TypeScript — no any, validate at boundaries
+globs: "**/*.{ts,js,mjs}"
+alwaysApply: false
+---
+
+# TypeScript
+
+Use strict TypeScript.
+
+Never use `any`, `@ts-ignore`, or `@ts-expect-error` unless unavoidable and documented.
+
+Prefer `unknown`, discriminated unions, typed API responses, typed DB models, and type-safe service boundaries.
+
+Do not duplicate types when they can be derived from schemas. Validate external data before use.

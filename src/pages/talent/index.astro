@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CatalogListFilters from '../../components/CatalogListFilters.astro';
+import GlobalSearch from '../../components/GlobalSearch.svelte';
+import PersonCard from '../../components/PersonCard.astro';
+import { talentListCardMeta } from '../../lib/format';
+import {
+	filterFollowedTalentRows,
+	listTalentListCountries,
+	loadCatalogListSource,
+	parseTalentListQuery,
+	parseTalentListSort,
+} from '../../lib/catalog/list-source';
+import {
+	parseCatalogListFilters,
+	TALENT_LIST_DEFAULT_SORT,
+	TALENT_LIST_SORT_OPTIONS,
+} from '../../lib/catalog/filters';
+
+export const prerender = false;
+
+const baseFilters = parseCatalogListFilters(Astro.url.searchParams, { sort: TALENT_LIST_DEFAULT_SORT });
+const filters = {
+	...baseFilters,
+	sort: parseTalentListSort(Astro.url.searchParams.get('sort')),
+};
+const q = parseTalentListQuery(Astro.url.searchParams);
+const all = await loadCatalogListSource('followed-talent');
+const countries = listTalentListCountries(all);
+const filtered = filterFollowedTalentRows(all, q, filters.country, filters.sort);
+---
+
+<BaseLayout title="Talent · Orbitarr">
+	<section class="space-y-10">
+		<div>
+			<p class="section-kicker">People</p>
+			<h1 class="page-title">Talent</h1>
+			<p class="page-lead">
+				{all.length > 0
+					? filtered.length === all.length
+						? `${all.length} followed ${all.length === 1 ? 'person' : 'people'}`
+						: `${filtered.length} of ${all.length} followed`
+					: 'Search for someone on TMDb, open their page, then follow them.'}
+			</p>
+		</div>
+		<div class="pt-6">
+			<GlobalSearch client:load initialScope="talent" />
+		</div>
+		{
+			all.length > 0 && (
+				<CatalogListFilters
+					basePath="/talent"
+					filters={filters}
+					showArr={false}
+					showSort={true}
+					sortOptions={TALENT_LIST_SORT_OPTIONS}
+					defaultSort={TALENT_LIST_DEFAULT_SORT}
+					showCountry={countries.length > 0}
+					countries={countries}
+					searchName="q"
+					searchValue={q}
+					searchPlaceholder="Filter followed people"
+				/>
+			)
+		}
+		{
+			filtered.length > 0 ? (
+				<section class="space-y-6">
+					<div class="section-heading">
+						<h2>Following</h2>
+					</div>
+					<div class="poster-grid is-people">
+						{filtered.map(({ talent }, index) => (
+							<PersonCard
+								href={`/talent/${talent.tmdbId}`}
+								name={talent.name}
+								profilePath={talent.profilePath}
+								meta={talentListCardMeta(talent)}
+								eager={index < 12}
+							/>
+						))}
+					</div>
+				</section>
+			) : all.length > 0 ? (
+				<p class="text-sm text-orbit-muted">No followed person matches this filter.</p>
+			) : null
+		}
+	</section>
+</BaseLayout>
