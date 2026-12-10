@@ -17,9 +17,9 @@ describe('published deployment', () => {
 		assert.ok(read('docker-compose.yml').includes('"${ORBITARR_BIND:-127.0.0.1}:${ORBITARR_PORT:-4321}:4321"'));
 	});
 
-	it('has one application service next to the database', () => {
+	it('has a single service, with the database inside', () => {
 		const services = read('docker-compose.yml').split(/^services:\r?$/m)[1].split(/^volumes:\r?$/m)[0];
-		assert.deepEqual([...services.matchAll(/^ {2}([a-z]+):\r?$/gm)].map((match) => match[1]), ['db', 'orbitarr']);
+		assert.deepEqual([...services.matchAll(/^ {2}([a-z]+):\r?$/gm)].map((match) => match[1]), ['orbitarr']);
 	});
 });
 

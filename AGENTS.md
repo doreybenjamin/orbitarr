@@ -2,11 +2,11 @@
 
 ## Deployment
 
-Orbitarr is deployed with Docker only: `docker-compose.yml` runs `db` and one `orbitarr` container, whose image is built by `Dockerfile`. `src/runtime/start.ts` waits for PostgreSQL, applies the migrations, then runs the web server and the worker as two processes. Do not add code or settings for another hosting platform. See `docs/docker.md`.
+Orbitarr is deployed with Docker only: `docker-compose.yml` runs one `orbitarr` container, whose image is built by `Dockerfile`. `src/runtime/start.ts` starts the PostgreSQL of the image in `/data/postgres` (or, when `DATABASE_URL` is set, waits for that server), applies the migrations, then runs the web server and the worker as two processes. `.github/smoke.sh <image>` checks the image. Do not add code or settings for another hosting platform. See `docs/docker.md`.
 
 ## Cursor cloud environment
 
-- Install: `bash .cursor/install.sh` (already run at boot if the environment is prebuilt). It uses a system PostgreSQL instead of the Compose `db` service, then applies the schema with the same `docker/migrate.sh` as the deployment.
+- Install: `bash .cursor/install.sh` (already run at boot if the environment is prebuilt). It uses a system PostgreSQL instead of the Compose `db` service of `docker-compose.dev.yml`, then applies the schema with the same `docker/migrate.sh` as the deployment.
 - Dev server: `pnpm dev` → http://localhost:4321
 - Checks: `pnpm typecheck`, `pnpm test`, `pnpm build`
 - Local setup outside Cursor: `cp .env.example .env && pnpm db:up && pnpm dev` (see README, Development).

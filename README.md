@@ -30,7 +30,7 @@ Taken from the local [demo environment](#demo-data). Movie data and images come 
 
 ## Quick start with Docker
 
-One application container and one PostgreSQL container. No `.env` file is needed.
+One container, with PostgreSQL inside. No `.env` file is needed.
 
 ```bash
 mkdir orbitarr && cd orbitarr
@@ -50,31 +50,13 @@ This is the file the command above downloads, without its comments. It runs the 
 name: orbitarr
 
 services:
-  db:
-    image: postgres:17-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: orbitarr
-      POSTGRES_DB: orbitarr
-      POSTGRES_HOST_AUTH_METHOD: trust
-    volumes:
-      - orbitarr-db:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U orbitarr -d orbitarr"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
   orbitarr:
     image: ghcr.io/doreybenjamin/orbitarr:${ORBITARR_VERSION:-latest}
     restart: unless-stopped
-    init: true
-    depends_on:
-      db:
-        condition: service_healthy
     stop_grace_period: 30s
     environment:
-      DATABASE_URL: postgres://orbitarr@db:5432/orbitarr
+      DATABASE_URL: ${ORBITARR_DATABASE_URL:-}
+      ORBITARR_NEW_DATABASE: ${ORBITARR_NEW_DATABASE:-}
       TMDB_ACCESS_TOKEN: ${TMDB_ACCESS_TOKEN:-}
       TMDB_API_KEY: ${TMDB_API_KEY:-}
       TMDB_LANGUAGE: ${TMDB_LANGUAGE:-}
@@ -89,17 +71,16 @@ services:
       - "${ORBITARR_BIND:-127.0.0.1}:${ORBITARR_PORT:-4321}:4321"
 
 volumes:
-  orbitarr-db:
   orbitarr-data:
 ```
 
-The database has no password because it is only reachable inside the Compose network: do not publish its port. The `${...}` values are optional and come from a `.env` file next to this one.
+The `${...}` values are optional and come from a `.env` file next to this one.
 
 ## Configuration
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string. Required. |
+| `DATABASE_URL` | Your own PostgreSQL instead of the one in the image (`ORBITARR_DATABASE_URL` in `.env` with `docker-compose.yml`). Required outside Docker. |
 | `ORBITARR_ENCRYPTION_KEY` | Encrypts keys stored in the database (AES-256-GCM). Required, unless `ORBITARR_DATA_DIR` is set (then generated there). |
 | `ORBITARR_AUTH_PASSWORD` | Optional. Fixes the sign-in password from the environment. Without it, you choose a username and password on first visit; the password is stored hashed in the database. |
 | `ORBITARR_AUTH_USERNAME` | Optional. Username that goes with `ORBITARR_AUTH_PASSWORD`, `admin` by default. |

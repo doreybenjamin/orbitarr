@@ -25,7 +25,7 @@ export function planDataDir(dataDir: string, adopt: boolean): 'init' | 'reuse' {
 	const installed = ['encryption.key', 'auth.secret'].some((file) => existsSync(join(dataDir, file)));
 	if (installed && !adopt) {
 		throw new Error(
-			'This installation already has data but no embedded database. To keep an external database, set DATABASE_URL. To move to the embedded one, follow docs/docker.md, "From the two-container layout".',
+			'This installation already has data but no embedded database. To keep an external database, set DATABASE_URL (ORBITARR_DATABASE_URL in .env with docker-compose.yml). To move to the embedded one, follow docs/docker.md, "From the two-container layout".',
 		);
 	}
 	return 'init';

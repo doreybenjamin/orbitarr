@@ -1,41 +1,23 @@
 # Orbitarr, self-hosted. No .env needed:
 #   docker compose up -d
-# The database is only reachable on the internal Compose network (no password, no published port).
-# The encryption key and session secret are generated into the orbitarr-data volume.
+# One container: the web app, the background worker and PostgreSQL, which is not published.
+# The database, the encryption key and the session secret live in the orbitarr-data volume.
 # On first visit, Orbitarr asks you to choose the sign-in username and password.
 # The port is only reachable from this machine; set ORBITARR_BIND to publish it elsewhere.
 name: orbitarr
 
 services:
-  db:
-    image: postgres:17-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: orbitarr
-      POSTGRES_DB: orbitarr
-      POSTGRES_HOST_AUTH_METHOD: trust
-    volumes:
-      - orbitarr-db:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U orbitarr -d orbitarr"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  # Web app and background worker. Database migrations run on every start, before both.
   orbitarr:
     image: ghcr.io/doreybenjamin/orbitarr:${ORBITARR_VERSION:-latest}
     restart: unless-stopped
-    # Reaps the short-lived processes left behind by health checks.
-    init: true
-    depends_on:
-      db:
-        condition: service_healthy
-    # Time for requests and the running sync job to finish.
+    # Time for requests, the running sync job and PostgreSQL to finish.
     stop_grace_period: 30s
     environment:
-      DATABASE_URL: postgres://orbitarr@db:5432/orbitarr
       # All optional, set them in a .env file next to this one.
+      # A PostgreSQL server of your own, instead of the embedded one.
+      DATABASE_URL: ${ORBITARR_DATABASE_URL:-}
+      # Once, when moving from a separate database to the embedded one: see docs/docker.md.
+      ORBITARR_NEW_DATABASE: ${ORBITARR_NEW_DATABASE:-}
       # A value set here beats the one saved in Settings.
       TMDB_ACCESS_TOKEN: ${TMDB_ACCESS_TOKEN:-}
       TMDB_API_KEY: ${TMDB_API_KEY:-}
@@ -51,5 +33,4 @@ services:
       - "${ORBITARR_BIND:-127.0.0.1}:${ORBITARR_PORT:-4321}:4321"
 
 volumes:
-  orbitarr-db:
   orbitarr-data:

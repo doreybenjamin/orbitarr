@@ -1,11 +1,6 @@
 # Running Orbitarr with Docker Compose
 
-Two containers:
-
-| Service | What it runs |
-| --- | --- |
-| `orbitarr` | The web app and the background sync worker. Database migrations are applied on every start, before either of them. |
-| `db` | PostgreSQL 17, reachable only inside the Compose network. |
+One container, `orbitarr`, running PostgreSQL 17, the web app and the background sync worker. Database migrations are applied on every start. The database listens inside the container only.
 
 The commands below are for a Linux or macOS shell on the machine that runs Docker.
 
@@ -17,6 +12,14 @@ Requirements: Docker Engine with the Compose plugin.
 mkdir orbitarr && cd orbitarr
 curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.1.0/docker-compose.yml
 docker compose up -d
+```
+
+Without Compose:
+
+```bash
+docker run -d --name orbitarr --restart unless-stopped --stop-timeout 30 \
+  -p 127.0.0.1:4321:4321 -v orbitarr_orbitarr-data:/data \
+  ghcr.io/doreybenjamin/orbitarr:latest
 ```
 
 Open Orbitarr at `http://localhost:4321`, from the Docker host or through [one of the ways below](#access-it-securely). On first visit, choose the sign-in username and password right away: until then, anyone who can reach the page can set them. Then enter your TMDB, Radarr and Sonarr keys in Settings. All of them are optional to start the app.
@@ -60,6 +63,8 @@ Everything is optional. Put the variables you need in a `.env` file next to `doc
 | `ORBITARR_VERSION` | `latest` | Image tag to run. Set a release, such as `v0.1.0`, to stay on it. |
 | `ORBITARR_PORT` | `4321` | Port published on the host. |
 | `ORBITARR_BIND` | `127.0.0.1` | Host address the port is published on. The default allows this machine only. |
+| `ORBITARR_DATABASE_URL` | embedded | Connection string of your own PostgreSQL. Passed to the container as `DATABASE_URL`. |
+| `ORBITARR_NEW_DATABASE` | | `true` lets a data volume without a database start an empty one. Only for [moving from two containers](#from-the-two-container-layout) and restoring. |
 | `TMDB_ACCESS_TOKEN`, `TMDB_API_KEY`, `TMDB_LANGUAGE` | | Take precedence over the values saved in Settings. |
 | `ORBITARR_AUTH_PASSWORD` | | Fixes the sign-in password. Without it, you choose a username and password on first visit. |
 | `ORBITARR_AUTH_USERNAME` | `admin` | Username that goes with `ORBITARR_AUTH_PASSWORD`. Ignored without it. |
@@ -70,28 +75,27 @@ Radarr and Sonarr are configured in Settings only. If they run on the Docker hos
 
 ## Data and backups
 
-| Volume | Content |
-| --- | --- |
-| `orbitarr_orbitarr-db` | The database. |
-| `orbitarr_orbitarr-data` | The generated encryption key and session secret. |
+The `orbitarr_orbitarr-data` volume holds everything: the database (`/data/postgres`), the encryption key and the session secret.
 
-Back up both together: without the key, saved service keys cannot be decrypted.
+Back up with a dump and a copy of the other files. Copying `/data/postgres` while PostgreSQL runs gives an unusable backup.
 
 ```bash
-docker compose exec -T db pg_dump -U orbitarr -d orbitarr --clean --if-exists > orbitarr-db.sql
-docker compose exec -T orbitarr tar -C /data -cf - . > orbitarr-data.tar
+docker compose exec -T orbitarr pg_dump -h 127.0.0.1 -U orbitarr -d orbitarr --clean --if-exists > orbitarr-db.sql
+docker compose exec -T orbitarr tar -C /data --exclude=./postgres -cf - . > orbitarr-data.tar
 ```
+
+Keep both: without the key, saved service keys cannot be decrypted.
 
 To restore into a new installation, from the folder holding `docker-compose.yml` and the two files:
 
 ```bash
-docker compose up -d --wait db
-docker compose exec -T db psql -q -v ON_ERROR_STOP=1 -U orbitarr -d orbitarr < orbitarr-db.sql
 docker compose run --rm --no-deps -T orbitarr tar -C /data -xf - < orbitarr-data.tar
-docker compose up -d
+ORBITARR_NEW_DATABASE=true docker compose up -d --wait
+docker compose exec -T orbitarr psql -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -U orbitarr -d orbitarr < orbitarr-db.sql
+docker compose restart orbitarr
 ```
 
-`docker compose down` keeps the volumes. `docker compose down -v` deletes them, and your data with them.
+`docker compose down` keeps the volume. `docker compose down -v` deletes it, and your data with it.
 
 ## Update
 
@@ -104,20 +108,30 @@ docker compose pull
 docker compose up -d
 ```
 
-### From an installation made before 0.1.0
+### From the two-container layout
 
-The port used to be published on every interface. It is now published on `127.0.0.1` only. If you reach Orbitarr through another machine's reverse proxy or from your network, add `ORBITARR_BIND` to `.env` before updating (see [Access it securely](#access-it-securely)).
+Earlier Compose files ran PostgreSQL in a second container, `db`. **You do not have to change anything**: a Compose file that sets `DATABASE_URL` keeps using that database, also with the new image.
 
-#### From the four-service layout (`db`, `migrate`, `web`, `worker`)
-
-Replace `docker-compose.yml`, keep the project name (`orbitarr`) so the same volumes are used, then remove the old containers before starting:
+To move to one container, run these in your installation folder:
 
 ```bash
-docker compose down --remove-orphans
-docker compose up -d
+# 1. With the old docker-compose.yml still in place, stop the app and dump the database.
+docker compose stop orbitarr
+docker compose exec -T db pg_dump -U orbitarr -d orbitarr --clean --if-exists > orbitarr-db.sql
+docker compose down
+
+# 2. Take the new file.
+curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.1.0/docker-compose.yml
+
+# 3. Start an empty embedded database, then load the dump into it.
+ORBITARR_NEW_DATABASE=true docker compose up -d --wait
+docker compose exec -T orbitarr psql -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -U orbitarr -d orbitarr < orbitarr-db.sql
+docker compose restart orbitarr
 ```
 
-Running `up -d` without `down` first fails with "port is already allocated" and leaves a container without a network; the two commands above also repair that.
+The username, password and saved keys are kept. The old database stays in the `orbitarr_orbitarr-db` volume: to go back, put the old file back. Delete that volume once you are satisfied.
+
+Installations made before 0.1.0 also published the port on every interface. It is now published on `127.0.0.1` only: if you reach Orbitarr from your network or through another machine's reverse proxy, add `ORBITARR_BIND` to `.env` first (see [Access it securely](#access-it-securely)).
 
 ## Troubleshoot
 
@@ -129,11 +143,13 @@ docker inspect -f '{{range .State.Health.Log}}{{.Output}}{{end}}' orbitarr-orbit
 
 | Symptom | What it means |
 | --- | --- |
-| `waiting for PostgreSQL` in the logs | The database is not reachable yet. The app starts by itself once it is. |
-| `startup failed` and the container restarts | A migration failed; the error is just above. Nothing from the failing file is kept. |
-| `unhealthy`, "database is unreachable" | PostgreSQL is down. The app recovers when it is back. |
+| `already has data but no embedded database` | You replaced a two-container file. Follow [the move](#from-the-two-container-layout). |
+| `PostgreSQL did not start`, or `initdb` fails | The error is just above. A folder mounted on `/data` must belong to user 1000, and network or Windows shares do not work: prefer a named volume. |
+| `waiting for PostgreSQL` in the logs | Your own database (`DATABASE_URL`) is not reachable yet. The app starts by itself once it is. |
+| `startup failed` and the container restarts | The error is just above. A failing migration leaves nothing from its file behind. |
+| `unhealthy`, "database is unreachable" | PostgreSQL is down. |
 | `unhealthy`, "worker has made no progress" | A sync is stuck. Run `docker compose restart orbitarr`. |
-| `web exited unexpectedly` or `worker exited unexpectedly` | One of the two processes crashed; the container restarts both. |
+| `web exited unexpectedly`, `worker exited unexpectedly` or `PostgreSQL exited unexpectedly` | One of the processes crashed; the container restarts them all. |
 | Back to the sign-in page after a correct password | You are on plain HTTP: see [Access it securely](#access-it-securely). |
 
 Docker reports an unhealthy container but does not restart it on its own.
@@ -150,4 +166,4 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 
 ## Publishing the image
 
-`.github/workflows/docker.yml` publishes `ghcr.io/doreybenjamin/orbitarr` when a `v*` tag is pushed. The tag must match `version` in `package.json`, and the stack must start healthy before the image is pushed. To release a new version, change it in `package.json`, this page and the README (`pnpm test` checks the README's download link).
+`.github/workflows/docker.yml` publishes `ghcr.io/doreybenjamin/orbitarr` when a `v*` tag is pushed. The tag must match `version` in `package.json`, and `.github/smoke.sh` must pass before the image is pushed. To release a new version, change it in `package.json`, this page and the README (`pnpm test` checks the README's download link).
