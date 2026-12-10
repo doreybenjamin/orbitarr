@@ -6,9 +6,9 @@ const read = (path: string) => readFileSync(path, 'utf8');
 const { version } = JSON.parse(read('package.json')) as { version: string };
 
 describe('published deployment', () => {
-	it('pulls the image of this release, without building it', () => {
+	it('pulls the latest image, without building it', () => {
 		const compose = read('docker-compose.yml');
-		assert.ok(compose.includes(`ghcr.io/doreybenjamin/orbitarr:\${ORBITARR_VERSION:-v${version}}`));
+		assert.ok(compose.includes(`ghcr.io/doreybenjamin/orbitarr:\${ORBITARR_VERSION:-latest}`));
 		assert.doesNotMatch(compose, /^\s+build:/m);
 	});
 

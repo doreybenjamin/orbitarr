@@ -2,9 +2,9 @@
 
 Keep track of the talent behind what you watch.
 
-Orbitarr is a self-hosted app that follows actors, directors, and other crew from [TMDB](https://www.themoviedb.org/), keeps their filmographies in your own database, and prepares movies and series for Radarr and Sonarr. It recommends quality profiles and tags from the library you already have. Adding a title is manual: Orbitarr does not search for downloads and never deletes anything from Radarr or Sonarr.
+Orbitarr is a self-hosted app that follows actors, directors, and other crew from [TMDB](https://www.themoviedb.org/), keeps their filmographies in your own database, and prepares movies and series for Radarr and Sonarr. Adding a title is manual: Orbitarr does not search for downloads and never deletes anything from Radarr or Sonarr.
 
-Service keys (TMDB, Radarr, Sonarr) are entered in the Settings page and stored encrypted in the database. The environment is optional for them: a value defined there takes precedence over the one saved in the app.
+Service keys (TMDB, Radarr, Sonarr) are entered in the Settings page and stored encrypted in the database. The TMDB ones can also come from the environment, which then takes precedence over the value saved in the app.
 
 ## Screenshots
 
@@ -20,7 +20,7 @@ Taken from the local [demo environment](#demo-data). Movie data and images come 
 
 ## Features
 
-- Follow a person and sync their filmography, with per-role automation preferences.
+- Follow a person and sync their filmography.
 - Home with upcoming titles from people you follow, suggested collaborators, and TMDB trending.
 - Upcoming titles with filters (type, person, Radarr/Sonarr presence, year, country).
 - Talent pages with filmography filters (including genres).
@@ -42,6 +42,59 @@ Open [http://localhost:4321](http://localhost:4321) on the same machine: by defa
 
 **From another machine**, use an SSH tunnel or an HTTPS reverse proxy: sign-in does not work over plain HTTP. See the [Docker guide](docs/docker.md) for access from your network, configuration, backups, updates and troubleshooting.
 
+### Example `docker-compose.yml`
+
+This is the file the command above downloads, without its comments. It runs the `latest` image: `docker compose pull` moves to the newest release, so back up first. Copy it if you would rather write it yourself, for example in a Portainer stack:
+
+```yaml
+name: orbitarr
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: orbitarr
+      POSTGRES_DB: orbitarr
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - orbitarr-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orbitarr -d orbitarr"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  orbitarr:
+    image: ghcr.io/doreybenjamin/orbitarr:${ORBITARR_VERSION:-latest}
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    stop_grace_period: 30s
+    environment:
+      DATABASE_URL: postgres://orbitarr@db:5432/orbitarr
+      TMDB_ACCESS_TOKEN: ${TMDB_ACCESS_TOKEN:-}
+      TMDB_API_KEY: ${TMDB_API_KEY:-}
+      TMDB_LANGUAGE: ${TMDB_LANGUAGE:-}
+      ORBITARR_AUTH_USERNAME: ${ORBITARR_AUTH_USERNAME:-}
+      ORBITARR_AUTH_PASSWORD: ${ORBITARR_AUTH_PASSWORD:-}
+      ORBITARR_AUTH_SECRET: ${ORBITARR_AUTH_SECRET:-}
+      ORBITARR_ENCRYPTION_KEY: ${ORBITARR_ENCRYPTION_KEY:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - orbitarr-data:/data
+    ports:
+      - "${ORBITARR_BIND:-127.0.0.1}:${ORBITARR_PORT:-4321}:4321"
+
+volumes:
+  orbitarr-db:
+  orbitarr-data:
+```
+
+The database has no password because it is only reachable inside the Compose network: do not publish its port. The `${...}` values are optional and come from a `.env` file next to this one.
+
 ## Configuration
 
 | Variable | Purpose |
@@ -54,6 +107,7 @@ Open [http://localhost:4321](http://localhost:4321) on the same machine: by defa
 | `ORBITARR_DATA_DIR` | Directory where missing secrets are generated and kept (`/data` in Docker). |
 | `TMDB_ACCESS_TOKEN`, `TMDB_API_KEY`, `TMDB_LANGUAGE` | Optional. Override what is saved in Settings. |
 | `LOG_LEVEL` | pino level, default `info`. |
+| `DB_POOL_MAX` | Database connections per process, 1 by default, 10 at most. `docker-compose.yml` does not pass it to the container. |
 
 Radarr and Sonarr URLs and API keys are set only in Settings. Using TMDB data requires compliance with [TMDB's API terms](https://www.themoviedb.org/api-terms-of-use). This product uses the TMDB API but is not endorsed or certified by TMDB.
 
@@ -68,7 +122,7 @@ pnpm db:up             # starts PostgreSQL and applies the migrations
 pnpm dev               # http://localhost:4321
 ```
 
-On first visit, choose a password at `/setup`, then enter your TMDB key in Settings. To run the background sync, start `pnpm worker` in a second terminal.
+On first visit, choose a username and a password at `/setup`, then enter your TMDB key in Settings. To run the background sync, start `pnpm worker` in a second terminal.
 
 **Database schema.** There is a single source of truth: the SQL files in `db/migrations/`, applied in filename order. Drizzle is only the query layer (`src/lib/db/schema.ts`); it does not generate or run migrations. To change the schema, add a new additive `.sql` file there, mirror it in `schema.ts`, and run `pnpm db:up` again: only files not yet applied are run.
 
@@ -93,7 +147,7 @@ A separate demo with its own database (port 5434), data directory (`.data/demo`)
 ```bash
 echo "TMDB_ACCESS_TOKEN=your-token" > .env.demo
 pnpm demo:seed    # follows ten people, builds a sample library and history
-pnpm demo:start   # http://localhost:4400, password in demo/demo.env
+pnpm demo:start   # http://localhost:4400, user admin, password in demo/demo.env
 ```
 
 With the demo running, `node --env-file=demo/demo.env demo/capture.mjs` retakes the screenshots (Chrome or Edge required).

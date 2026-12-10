@@ -57,7 +57,7 @@ Everything is optional. Put the variables you need in a `.env` file next to `doc
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `ORBITARR_VERSION` | the release of the Compose file | Image tag to run. |
+| `ORBITARR_VERSION` | `latest` | Image tag to run. Set a release, such as `v0.1.0`, to stay on it. |
 | `ORBITARR_PORT` | `4321` | Port published on the host. |
 | `ORBITARR_BIND` | `127.0.0.1` | Host address the port is published on. The default allows this machine only. |
 | `TMDB_ACCESS_TOKEN`, `TMDB_API_KEY`, `TMDB_LANGUAGE` | | Take precedence over the values saved in Settings. |
@@ -97,7 +97,7 @@ docker compose up -d
 
 Back up first: migrations cannot be undone, so going back to an older version means restoring the backup.
 
-Download the `docker-compose.yml` of the new release (or set `ORBITARR_VERSION` in `.env`), then:
+The Compose file runs the `latest` image, so pulling moves to the newest release. If you set `ORBITARR_VERSION` in `.env`, change it first. Then:
 
 ```bash
 docker compose pull
@@ -150,4 +150,4 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 
 ## Publishing the image
 
-`.github/workflows/docker.yml` publishes `ghcr.io/doreybenjamin/orbitarr` when a `v*` tag is pushed. The tag must match `version` in `package.json`, and the stack must start healthy before the image is pushed. To release a new version, change it in `package.json`, `docker-compose.yml`, this page and the README (`pnpm test` checks that they agree).
+`.github/workflows/docker.yml` publishes `ghcr.io/doreybenjamin/orbitarr` when a `v*` tag is pushed. The tag must match `version` in `package.json`, and the stack must start healthy before the image is pushed. To release a new version, change it in `package.json`, this page and the README (`pnpm test` checks the README's download link).
