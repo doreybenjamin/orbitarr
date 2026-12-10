@@ -85,7 +85,7 @@ describe('server rendering boundaries', () => {
 
 	it('does not cache missing /_astro assets as immutable', async () => {
 		const middleware = await readFile(path.resolve('src/middleware.ts'), 'utf8');
-		assert.match(middleware, /response\.status === 200/);
-		assert.match(middleware, /no-store/);
+		// The behaviour itself is covered by server/cache-control.test.ts.
+		assert.match(middleware, /cacheControlFor\(url\.pathname, response\.status\)/);
 	});
 });

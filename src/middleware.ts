@@ -1,5 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
 import { isAuthConfigured, isValidSessionToken, readSessionCookie } from './lib/server/auth';
+import { cacheControlFor } from './lib/server/cache-control';
 
 const PUBLIC_PATHS = new Set(['/login', '/setup', '/api/auth/login', '/api/auth/setup', '/api/auth/logout']);
 
@@ -23,17 +24,7 @@ function withSecurityHeaders(response: Response, url: URL, request: Request): Re
 	if (proto === 'https') {
 		response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
 	}
-	if (url.pathname.startsWith('/_astro') || url.pathname.startsWith('/favicon')) {
-		// Never cache missing asset responses as immutable — a transient 404 during deploy
-		// would otherwise poison browsers/CDN for a year and leave pages unstyled.
-		if (response.status === 200) {
-			response.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
-		} else {
-			response.headers.set('Cache-Control', 'no-store');
-		}
-	} else {
-		response.headers.set('Cache-Control', 'private, max-age=30, must-revalidate');
-	}
+	response.headers.set('Cache-Control', cacheControlFor(url.pathname, response.status));
 	return response;
 }
 
