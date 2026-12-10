@@ -56,6 +56,7 @@ try {
 		postgres = await startEmbeddedPostgres({
 			dataDir: process.env.ORBITARR_DATA_DIR || '/data',
 			adopt: process.env.ORBITARR_NEW_DATABASE === 'true',
+			secretsFromEnv: Boolean(process.env.ORBITARR_ENCRYPTION_KEY || process.env.ORBITARR_AUTH_SECRET),
 			signal: stop.signal,
 		});
 		// Inherited by the migrations, the web server and the worker.

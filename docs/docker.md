@@ -64,7 +64,7 @@ Everything is optional. Put the variables you need in a `.env` file next to `doc
 | `ORBITARR_PORT` | `4321` | Port published on the host. |
 | `ORBITARR_BIND` | `127.0.0.1` | Host address the port is published on. The default allows this machine only. |
 | `ORBITARR_DATABASE_URL` | embedded | Connection string of your own PostgreSQL. Passed to the container as `DATABASE_URL`. |
-| `ORBITARR_NEW_DATABASE` | | `true` lets a data volume without a database start an empty one. Only for [moving from two containers](#from-the-two-container-layout) and restoring. |
+| `ORBITARR_NEW_DATABASE` | | `true` lets a data volume without a database start an empty one. Needed once for [moving from two containers](#from-the-two-container-layout), restoring, or a new installation with `ORBITARR_AUTH_SECRET` or `ORBITARR_ENCRYPTION_KEY` set. |
 | `TMDB_ACCESS_TOKEN`, `TMDB_API_KEY`, `TMDB_LANGUAGE` | | Take precedence over the values saved in Settings. |
 | `ORBITARR_AUTH_PASSWORD` | | Fixes the sign-in password. Without it, you choose a username and password on first visit. |
 | `ORBITARR_AUTH_USERNAME` | `admin` | Username that goes with `ORBITARR_AUTH_PASSWORD`. Ignored without it. |

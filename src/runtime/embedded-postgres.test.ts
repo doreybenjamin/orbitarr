@@ -31,6 +31,16 @@ describe('planDataDir', () => {
 		assert.throws(() => planDataDir(dir, false), /16.*17/);
 	});
 
+	it('refuses an empty volume when the secrets come from the environment', () => {
+		assert.throws(() => planDataDir(dir, false, true), /already has data/);
+		assert.equal(planDataDir(dir, true, true), 'init');
+	});
+
+	it('does not ask again once the cluster exists', () => {
+		cluster('17\n');
+		assert.equal(planDataDir(dir, false, true), 'reuse');
+	});
+
 	for (const file of ['encryption.key', 'auth.secret']) {
 		it(`refuses an installation whose database is elsewhere (${file})`, () => {
 			writeFileSync(join(dir, file), 'x');

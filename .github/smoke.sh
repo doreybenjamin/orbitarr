@@ -10,7 +10,7 @@ db=$id-db
 
 cleanup() {
 	docker rm -f "$app" "$db" >/dev/null 2>&1 || true
-	docker volume rm "$id-data" "$id-old" "$id-ext" >/dev/null 2>&1 || true
+	docker volume rm "$id-data" "$id-old" "$id-env" "$id-ext" >/dev/null 2>&1 || true
 	docker network rm "$id" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT INT TERM
@@ -42,6 +42,14 @@ docker run -d --name "$app" -v "$id-data:/data" "$image" >/dev/null
 healthy fresh
 sql 'CREATE TABLE smoke_marker (id int); INSERT INTO smoke_marker VALUES (42)' >/dev/null
 
+echo "second container on the same volume"
+docker run -d --name "$db" -v "$id-data:/data" "$image" >/dev/null
+code=$(timeout 90 docker wait "$db") || fail "second container: still running"
+[ "$code" != 0 ] || fail "second container: exit code 0"
+docker logs "$db" 2>&1 | grep -q 'Another container' || fail "second container: no explanation"
+docker rm "$db" >/dev/null
+marker "second container"
+
 echo "clean restart"
 docker stop -t 30 "$app" >/dev/null
 [ "$(state '{{.State.ExitCode}}')" = 0 ] || fail "stop: exit code $(state '{{.State.ExitCode}}')"
@@ -64,6 +72,13 @@ docker run -d --name "$app" -v "$id-old:/data" "$image" >/dev/null
 code=$(timeout 90 docker wait "$app") || fail "old installation: still running"
 [ "$code" != 0 ] || fail "old installation: exit code 0"
 docker logs "$app" 2>&1 | grep -q 'already has data' || fail "old installation: no explanation"
+docker rm "$app" >/dev/null
+
+echo "old installation with its secrets in the environment"
+docker run -d --name "$app" -v "$id-env:/data" -e ORBITARR_AUTH_SECRET=fixed "$image" >/dev/null
+code=$(timeout 90 docker wait "$app") || fail "secrets in environment: started empty"
+[ "$code" != 0 ] || fail "secrets in environment: exit code 0"
+docker logs "$app" 2>&1 | grep -q 'already has data' || fail "secrets in environment: no explanation"
 docker rm "$app" >/dev/null
 
 echo "moving to the embedded database"
