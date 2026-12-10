@@ -147,7 +147,7 @@ A separate demo with its own database (port 5434), data directory (`.data/demo`)
 
 ```bash
 echo "TMDB_ACCESS_TOKEN=your-token" > .env.demo
-pnpm demo:seed    # follows six people, builds a sample library and history
+pnpm demo:seed    # follows ten people, builds a sample library and history
 pnpm demo:start   # http://localhost:4400, password in demo/demo.env
 ```
 

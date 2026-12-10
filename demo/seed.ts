@@ -1,7 +1,7 @@
 // Builds the demo data. Real metadata comes from TMDB; library, quality profiles,
 // tags and activity history are fixtures. Run through `pnpm demo:seed`.
 import { mkdir, writeFile } from 'node:fs/promises';
-import { and, desc, eq, gt, isNotNull, isNull, lt, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { testArrConnection, upsertArrInstance } from '../src/lib/arr/service';
 import { getDb } from '../src/lib/db/client';
 import { activityEvents, media, mediaCredits, talents } from '../src/lib/db/schema';
@@ -19,9 +19,15 @@ const FOLLOWED = [
 	{ id: 1373737, name: 'Florence Pugh' },
 	{ id: 1253360, name: 'Pedro Pascal' },
 	{ id: 947, name: 'Hans Zimmer' },
+	{ id: 1136406, name: 'Tom Holland' },
+	{ id: 505710, name: 'Zendaya' },
+	{ id: 1190668, name: 'Timothée Chalamet' },
+	{ id: 3223, name: 'Robert Downey Jr.' },
 ];
 const SERIES = ['Severance', 'The Last of Us', 'Shōgun', 'Dune: Prophecy', 'Dark', 'Chernobyl'];
 const LIBRARY_MOVIES = 28;
+// Announced films already in Radarr, so upcoming lists show more than one state.
+const PREPARED_UPCOMING = ['Dune: Part Three', 'Avengers: Doomsday'];
 
 if (!/@127\.0\.0\.1:5434\//.test(process.env.DATABASE_URL ?? '')) {
 	throw new Error('Refusing to seed: DATABASE_URL is not the isolated demo database (127.0.0.1:5434).');
@@ -101,6 +107,33 @@ const movies = picked.map((film, index) => ({
 	hasFile: index % 9 !== 8,
 	status: 'released',
 }));
+
+const announced = await getDb()
+	.select()
+	.from(media)
+	.where(
+		and(
+			eq(media.type, 'movie'),
+			inArray(media.title, PREPARED_UPCOMING),
+			gt(media.releaseDate, sql`to_char(current_date, 'YYYY-MM-DD')`),
+		),
+	);
+for (const film of announced) {
+	movies.push({
+		id: movies.length + 1,
+		tmdbId: film.tmdbId,
+		title: film.title,
+		overview: film.overview,
+		year: Number(String(film.releaseDate).slice(0, 4)),
+		inCinemas: film.releaseDate,
+		images: [...image(film.posterPath, 'poster'), ...image(film.backdropPath, 'fanart')],
+		qualityProfileId: 2,
+		tags: [],
+		monitored: true,
+		hasFile: false,
+		status: 'announced',
+	});
+}
 
 const series = [];
 for (const name of SERIES) {

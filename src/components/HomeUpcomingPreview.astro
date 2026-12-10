@@ -1,19 +1,20 @@
 ---
 import PosterCard from './PosterCard.astro';
-import { HOME_UPCOMING_MOBILE_MAX_ITEMS } from '../lib/catalog/home-upcoming-layout';
+import { HOME_PREVIEW_MAX_ITEMS } from '../lib/catalog/home-upcoming-layout';
 import type { SerializedPosterCard } from '../lib/catalog/serialize';
 
 interface Props {
 	items: SerializedPosterCard[];
 	eager?: boolean;
+	/** Two rows on wide screens; keep one for short lists so no row is left half empty. */
+	twoRows?: boolean;
 }
 
-const { items, eager = false } = Astro.props;
-/** CSS clips overflow; cap HTML size for wide grids (6 cols × 2 rows). */
-const displayItems = items.slice(0, HOME_UPCOMING_MOBILE_MAX_ITEMS);
+const { items, eager = false, twoRows = false } = Astro.props;
+const displayItems = items.slice(0, HOME_PREVIEW_MAX_ITEMS);
 ---
 
-<div class="poster-home-upcoming-preview poster-home-upcoming-grid">
+<div class:list={['poster-home-upcoming-preview poster-home-upcoming-grid', { 'is-two-rows': twoRows }]}>
 	{
 		displayItems.map((item, index) => (
 			<PosterCard
