@@ -15,17 +15,21 @@ Requirements: Docker Engine with the Compose plugin.
 
 ```bash
 mkdir orbitarr && cd orbitarr
-curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.2.0/docker-compose.yml
+curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.2.1/docker-compose.yml
 docker compose up -d
 ```
 
-Open Orbitarr (see [Access it securely](#access-it-securely)). On first visit, choose the sign-in password right away: until then, anyone who can reach the page can set it. Then enter your TMDB, Radarr and Sonarr keys in Settings. All of them are optional to start the app.
+Open Orbitarr at `http://localhost:4321`, from the Docker host or through [one of the ways below](#access-it-securely). On first visit, choose the sign-in password right away: until then, anyone who can reach the page can set it. Then enter your TMDB, Radarr and Sonarr keys in Settings. All of them are optional to start the app.
 
 ## Access it securely
 
+**The port is published on `127.0.0.1` only**, so a new installation cannot be reached from the network. Choose the password first, then open access if you need it.
+
 **Sign-in needs HTTPS, except on `localhost`.** The session cookie is marked `Secure`, so browsers discard it over plain HTTP from another machine, and you are sent back to the sign-in page.
 
-- **Reverse proxy (recommended).** Put Orbitarr behind a proxy that terminates TLS, and publish the port on the loopback interface only, with `ORBITARR_BIND=127.0.0.1` in `.env`. With [Caddy](https://caddyserver.com/):
+- **SSH tunnel**, the quickest from another computer, no domain name needed: `ssh -L 4321:localhost:4321 user@your-server`, then open `http://localhost:4321`.
+
+- **Reverse proxy on the same machine (recommended for daily use).** Put Orbitarr behind a proxy that terminates TLS; the default port setting is already right. With [Caddy](https://caddyserver.com/):
 
   ```text
   orbitarr.example.com {
@@ -41,7 +45,9 @@ Open Orbitarr (see [Access it securely](#access-it-securely)). On first visit, c
   proxy_pass http://127.0.0.1:4321;
   ```
 
-- **SSH tunnel**, without a domain name: `ssh -L 4321:localhost:4321 user@your-server`, then open `http://localhost:4321`.
+- **Reverse proxy elsewhere**, on another machine or in a container that connects through the host's network address: publish the port where the proxy can reach it, with `ORBITARR_BIND` in `.env` set to the server's LAN address, for example `ORBITARR_BIND=192.168.1.10`. `0.0.0.0` publishes it on every interface. Do this after choosing the password.
+
+Docker Engine releases older than 28.0 can let machines on the same network segment reach a port published on `127.0.0.1`: keep Docker up to date.
 
 Orbitarr is built for one household. Prefer a VPN to exposing it on the public internet.
 
@@ -53,7 +59,7 @@ Everything is optional. Put the variables you need in a `.env` file next to `doc
 | --- | --- | --- |
 | `ORBITARR_VERSION` | the release of the Compose file | Image tag to run. |
 | `ORBITARR_PORT` | `4321` | Port published on the host. |
-| `ORBITARR_BIND` | `0.0.0.0` | Host address the port is published on. |
+| `ORBITARR_BIND` | `127.0.0.1` | Host address the port is published on. The default allows this machine only. |
 | `TMDB_ACCESS_TOKEN`, `TMDB_API_KEY`, `TMDB_LANGUAGE` | | Take precedence over the values saved in Settings. |
 | `ORBITARR_AUTH_PASSWORD` | | Fixes the sign-in password. Without it, you choose one on first visit. |
 | `ORBITARR_AUTH_SECRET`, `ORBITARR_ENCRYPTION_KEY` | generated | Session signing and encryption of saved keys. Changing the encryption key makes saved keys unreadable. |
@@ -96,6 +102,10 @@ Download the `docker-compose.yml` of the new release (or set `ORBITARR_VERSION` 
 docker compose pull
 docker compose up -d
 ```
+
+### From 0.2.0 or earlier
+
+The port used to be published on every interface. It is now published on `127.0.0.1` only. If you reach Orbitarr through another machine's reverse proxy or from your network, add `ORBITARR_BIND` to `.env` before updating (see [Access it securely](#access-it-securely)).
 
 ### From the four-service layout (`db`, `migrate`, `web`, `worker`)
 

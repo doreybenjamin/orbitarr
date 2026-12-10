@@ -12,6 +12,11 @@ describe('published deployment', () => {
 		assert.doesNotMatch(compose, /^\s+build:/m);
 	});
 
+	it('publishes the port on this machine only, unless told otherwise', () => {
+		// Whoever reaches a fresh installation first chooses the password.
+		assert.ok(read('docker-compose.yml').includes('"${ORBITARR_BIND:-127.0.0.1}:${ORBITARR_PORT:-4321}:4321"'));
+	});
+
 	it('has one application service next to the database', () => {
 		const services = read('docker-compose.yml').split(/^services:\r?$/m)[1].split(/^volumes:\r?$/m)[0];
 		assert.deepEqual([...services.matchAll(/^ {2}([a-z]+):\r?$/gm)].map((match) => match[1]), ['db', 'orbitarr']);

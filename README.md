@@ -34,13 +34,13 @@ One application container and one PostgreSQL container. No `.env` file is needed
 
 ```bash
 mkdir orbitarr && cd orbitarr
-curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.2.0/docker-compose.yml
+curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.2.1/docker-compose.yml
 docker compose up -d
 ```
 
-Open [http://localhost:4321](http://localhost:4321). On first visit Orbitarr asks you to choose the sign-in password (do it right away: until then, anyone who can reach the page can set it). Then enter your TMDB, Radarr, and Sonarr keys in Settings.
+Open [http://localhost:4321](http://localhost:4321) on the same machine: by default, Orbitarr is not reachable from the network. On first visit Orbitarr asks you to choose the sign-in password (do it right away: until then, anyone who can reach the page can set it). Then enter your TMDB, Radarr, and Sonarr keys in Settings.
 
-**From another machine, sign-in needs HTTPS** (a reverse proxy or an SSH tunnel). See the [Docker guide](docs/docker.md) for secure access, configuration, backups, updates and troubleshooting.
+**From another machine**, use an SSH tunnel or an HTTPS reverse proxy: sign-in does not work over plain HTTP. See the [Docker guide](docs/docker.md) for access from your network, configuration, backups, updates and troubleshooting.
 
 ## Configuration
 

@@ -3,6 +3,7 @@
 # The database is only reachable on the internal Compose network (no password, no published port).
 # The encryption key and session secret are generated into the orbitarr-data volume.
 # On first visit, Orbitarr asks you to choose the sign-in password.
+# The port is only reachable from this machine; set ORBITARR_BIND to publish it elsewhere.
 name: orbitarr
 
 services:
@@ -23,7 +24,7 @@ services:
 
   # Web app and background worker. Database migrations run on every start, before both.
   orbitarr:
-    image: ghcr.io/doreybenjamin/orbitarr:${ORBITARR_VERSION:-v0.2.0}
+    image: ghcr.io/doreybenjamin/orbitarr:${ORBITARR_VERSION:-v0.2.1}
     restart: unless-stopped
     # Reaps the short-lived processes left behind by health checks.
     init: true
@@ -46,7 +47,7 @@ services:
     volumes:
       - orbitarr-data:/data
     ports:
-      - "${ORBITARR_BIND:-0.0.0.0}:${ORBITARR_PORT:-4321}:4321"
+      - "${ORBITARR_BIND:-127.0.0.1}:${ORBITARR_PORT:-4321}:4321"
 
 volumes:
   orbitarr-db:
