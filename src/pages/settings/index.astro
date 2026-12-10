@@ -1,5 +1,5 @@
 ---
-import * as Sentry from '@sentry/astro';
+import { logger } from '../../lib/server/logger';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SettingsPanel from '../../components/SettingsPanel.svelte';
 import type { ArrSnapshot } from '../../lib/arr/public';
@@ -41,7 +41,7 @@ try {
 } catch (error) {
 	const isConfigError = error instanceof Error && /DATABASE_URL|POSTGRES_URL/.test(error.message);
 	if (!isConfigError) {
-		Sentry.captureException(error);
+		logger.error({ err: error }, 'settings page failed');
 	}
 	loadError = isConfigError
 		? 'The database is not configured.'

@@ -9,7 +9,7 @@ const SECURITY_HEADERS = {
 	'X-Frame-Options': 'DENY',
 	'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 	'Content-Security-Policy':
-		"default-src 'self'; img-src 'self' https://image.tmdb.org data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://*.ingest.us.sentry.io; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+		"default-src 'self'; img-src 'self' https://image.tmdb.org data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
 };
 
 function withSecurityHeaders(response: Response, url: URL, request: Request): Response {

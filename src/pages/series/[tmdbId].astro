@@ -1,5 +1,4 @@
 ---
-import * as Sentry from '@sentry/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AddToArr from '../../components/AddToArr.svelte';
 import PeopleCarousel from '../../components/PeopleCarousel.svelte';
@@ -32,11 +31,6 @@ try {
 	}
 } catch (error) {
 	logger.error({ tmdbId, err: error }, 'series page failed');
-	if (
-		!(error instanceof Error && (error.message.includes('DATABASE_URL') || error.message.includes('POSTGRES_URL'))) // pragma: allowlist secret
-	) {
-		Sentry.captureException(error);
-	}
 	return Astro.redirect('/library?type=series');
 }
 

@@ -1,5 +1,4 @@
 ---
-import * as Sentry from '@sentry/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CatalogListFilters from '../../components/CatalogListFilters.astro';
 import FilmographyPending from '../../components/FilmographyPending.svelte';
@@ -18,7 +17,6 @@ import {
 	PAGE_SIZE,
 } from '../../lib/query/catalog';
 import { parsePage } from '../../lib/query/pagination';
-import { DatabaseOperationError } from '../../lib/db/client';
 import { logger } from '../../lib/server/logger';
 import { ensureTalentFilmographyLoaded } from '../../lib/talent/filmography';
 import { isTalentRoleType, TALENT_ROLE_LABELS, TALENT_ROLE_TYPES } from '../../lib/talent/roles';
@@ -82,9 +80,6 @@ try {
 } catch (error) {
 	catalogLoadFailed = true;
 	logger.warn({ tmdbId, err: error }, 'talent page catalog load failed');
-	if (!(error instanceof DatabaseOperationError)) {
-		Sentry.captureException(error);
-	}
 }
 
 const totalPages = Math.max(1, Math.ceil(credits.total / PAGE_SIZE));

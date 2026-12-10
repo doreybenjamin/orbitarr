@@ -97,7 +97,6 @@ The encryption key and session secret are generated on first start into the `orb
 | `ORBITARR_DATA_DIR` | Directory where missing secrets are generated and kept (`/data` in Docker). |
 | `TMDB_ACCESS_TOKEN`, `TMDB_API_KEY`, `TMDB_LANGUAGE` | Optional. Override what is saved in Settings. |
 | `LOG_LEVEL` | pino level, default `info`. |
-| `SENTRY_DSN`, `PUBLIC_SENTRY_DSN` | Optional error reporting. Nothing is sent when unset. |
 
 Radarr and Sonarr URLs and API keys are set only in Settings. Using TMDB data requires compliance with [TMDB's API terms](https://www.themoviedb.org/api-terms-of-use). This product uses the TMDB API but is not endorsed or certified by TMDB.
 

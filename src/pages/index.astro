@@ -1,5 +1,5 @@
 ---
-import * as Sentry from '@sentry/astro';
+import { logger } from '../lib/server/logger';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PersonCard from '../components/PersonCard.astro';
 import SectionHeadingLink from '../components/SectionHeadingLink.astro';
@@ -27,7 +27,7 @@ try {
 	feed = await homeFeed();
 } catch (error) {
 	if (!(error instanceof Error && /DATABASE_URL|POSTGRES_URL/.test(error.message))) {
-		Sentry.captureException(error);
+		logger.error({ err: error }, 'home page failed');
 	}
 }
 
