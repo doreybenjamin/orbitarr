@@ -9,7 +9,7 @@ app=$id-app
 db=$id-db
 
 cleanup() {
-	docker rm -f "$app" "$db" >/dev/null 2>&1 || true
+	docker rm -fv "$app" "$db" >/dev/null 2>&1 || true
 	docker volume rm "$id-data" "$id-old" "$id-env" "$id-ext" >/dev/null 2>&1 || true
 	docker network rm "$id" >/dev/null 2>&1 || true
 }

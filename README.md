@@ -74,17 +74,19 @@ volumes:
   orbitarr-data:
 ```
 
-The `${...}` values are optional and come from a `.env` file next to this one.
+**None of the variables is required**: the file works as is, without a `.env` file. `${NAME:-}` takes `NAME` from a `.env` file next to this one and leaves it empty otherwise, which Orbitarr treats as not set. Add only the ones you want to change. If you set `ORBITARR_ENCRYPTION_KEY` or `ORBITARR_AUTH_SECRET` yourself on a new installation, also set `ORBITARR_NEW_DATABASE=true` (see the [Docker guide](docs/docker.md)).
 
 ## Configuration
+
+With Docker, every variable is optional. The "required" notes below apply to running outside Docker.
 
 | Variable | Purpose |
 | --- | --- |
 | `DATABASE_URL` | Your own PostgreSQL instead of the one in the image (`ORBITARR_DATABASE_URL` in `.env` with `docker-compose.yml`). Required outside Docker. |
-| `ORBITARR_ENCRYPTION_KEY` | Encrypts keys stored in the database (AES-256-GCM). Required, unless `ORBITARR_DATA_DIR` is set (then generated there). |
+| `ORBITARR_ENCRYPTION_KEY` | Encrypts keys stored in the database (AES-256-GCM). Generated in `ORBITARR_DATA_DIR` when that is set, required otherwise. |
 | `ORBITARR_AUTH_PASSWORD` | Optional. Fixes the sign-in password from the environment. Without it, you choose a username and password on first visit; the password is stored hashed in the database. |
 | `ORBITARR_AUTH_USERNAME` | Optional. Username that goes with `ORBITARR_AUTH_PASSWORD`, `admin` by default. |
-| `ORBITARR_AUTH_SECRET` | Signs the session cookie. Required, unless `ORBITARR_DATA_DIR` is set. |
+| `ORBITARR_AUTH_SECRET` | Signs the session cookie. Generated in `ORBITARR_DATA_DIR` when that is set, required otherwise. |
 | `ORBITARR_DATA_DIR` | Directory where missing secrets are generated and kept (`/data` in Docker). |
 | `TMDB_ACCESS_TOKEN`, `TMDB_API_KEY`, `TMDB_LANGUAGE` | Optional. Override what is saved in Settings. |
 | `LOG_LEVEL` | pino level, default `info`. |

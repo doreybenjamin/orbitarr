@@ -40,3 +40,6 @@ Thumbs.db
 
 # worker / coverage
 coverage/
+
+# Claude Code local permissions (can contain secrets from approved commands)
+.claude/settings.local.json
