@@ -1,15 +1,16 @@
-/** Container entry point: wait for PostgreSQL, apply migrations, then run web and worker. */
+/** Container entry point: start or wait for PostgreSQL, apply migrations, then run web and worker. */
 import { execFile, spawn } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { requireDatabaseUrl } from '../lib/server/env';
 import { logger } from '../lib/server/logger';
+import { EMBEDDED_DATABASE_URL, startEmbeddedPostgres, type EmbeddedPostgres } from './embedded-postgres';
 import { HEARTBEAT_FILE } from './health';
 import { supervise } from './supervisor';
 
-/** Slightly under the 30 s `stop_grace_period` of docker-compose.yml. */
-const GRACE_MS = 25_000;
+/** Under the 30 s `stop_grace_period` of docker-compose.yml, with time left to stop PostgreSQL. */
+const GRACE_MS = 22_000;
 
 const stop = new AbortController();
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
@@ -39,14 +40,40 @@ function migrate(): Promise<void> {
 	});
 }
 
+let postgres: EmbeddedPostgres | undefined;
+let databaseLost = false;
+let closing = false;
+
+/** The embedded server stops last, once nothing uses it. */
+async function exit(code: number): Promise<never> {
+	closing = true;
+	await postgres?.stop();
+	process.exit(code);
+}
+
 try {
+	if (!process.env.DATABASE_URL) {
+		postgres = await startEmbeddedPostgres({
+			dataDir: process.env.ORBITARR_DATA_DIR || '/data',
+			adopt: process.env.ORBITARR_NEW_DATABASE === 'true',
+			signal: stop.signal,
+		});
+		// Inherited by the migrations, the web server and the worker.
+		process.env.DATABASE_URL = EMBEDDED_DATABASE_URL;
+		void postgres.exited.then((reason) => {
+			if (closing || stop.signal.aborted) return;
+			databaseLost = true;
+			logger.error({ reason }, 'PostgreSQL exited unexpectedly');
+			stop.abort();
+		});
+	}
 	await waitForDatabase(requireDatabaseUrl());
 	await migrate();
 } catch (error) {
 	// A stop request during startup ends the container; its processes go with it.
-	if (stop.signal.aborted) process.exit(0);
+	if (stop.signal.aborted) await exit(databaseLost ? 1 : 0);
 	logger.error({ err: error }, 'startup failed');
-	process.exit(1);
+	await exit(1);
 }
 
 // A beat left by the previous run of this container must not count as progress.
@@ -66,4 +93,4 @@ const code = await supervise({
 	graceMs: GRACE_MS,
 	log: (message) => logger.warn(message),
 });
-process.exit(code);
+await exit(databaseLost ? 1 : code);
