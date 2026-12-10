@@ -123,7 +123,7 @@
 
 {#if hasMore}
 	<div class="catalog-load-more" bind:this={sentinel} aria-live="polite">
-		<p class="text-sm text-orbit-muted">
+		<p class="text-sm text-orbitarr-muted">
 			{pending ? 'Loading…' : `${visibleCount} of ${total}`}
 		</p>
 	</div>

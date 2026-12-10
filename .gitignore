@@ -19,13 +19,17 @@ pnpm-debug.log*
 !.env.example
 !.env.docker.example
 
+# generated secrets (ORBITARR_DATA_DIR in development)
+.data/
+demo/.cache/
+
 # local databases
 data/*.db
 data/*.db-*
 *.sqlite
 *.sqlite3
 
-# drizzle SQL is committed in drizzle/ and supabase/migrations/
+# SQL migrations are committed in db/migrations/
 
 # OS / editor
 .DS_Store
@@ -36,7 +40,3 @@ Thumbs.db
 
 # worker / coverage
 coverage/
-
-benchmark-results.json
-
-

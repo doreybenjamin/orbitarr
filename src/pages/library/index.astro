@@ -73,7 +73,7 @@ function libraryHref(opts: { type?: typeof type; arr?: ArrFilter; q?: string; pa
 		/>
 		{
 			rows.length === 0 ? (
-				<p class="text-sm text-orbit-muted">
+				<p class="text-sm text-orbitarr-muted">
 					{arr !== 'all' || q
 						? 'No titles match these filters.'
 						: 'Nothing in the cache yet. Follow someone or sync Radarr / Sonarr from Settings.'}
@@ -86,7 +86,7 @@ function libraryHref(opts: { type?: typeof type; arr?: ArrFilter; q?: string; pa
 								href={mediaPath(row.media.type, row.media.tmdbId)}
 								title={row.media.title}
 								posterPath={row.media.posterPath}
-								meta={mediaCardMeta(row.media, row.profileName ?? 'Pas dans *arr')}
+								meta={mediaCardMeta(row.media, row.profileName ?? 'Not in *arr')}
 								badge={arrBadge(row)}
 								eager={index < 6}
 								ratingLabel={posterRatingLabel(row.media)}

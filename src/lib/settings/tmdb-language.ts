@@ -18,10 +18,6 @@ export function rememberTmdbLanguage(language: TmdbContentLanguage): void {
 	cache = { language, until: Date.now() + CACHE_MS };
 }
 
-export function clearTmdbLanguageCache(): void {
-	cache = null;
-}
-
 /** Language sent on the next TMDB request. Does not throw when the database is down. */
 export async function activeTmdbLanguage(): Promise<TmdbContentLanguage> {
 	if (cache && Date.now() < cache.until) {

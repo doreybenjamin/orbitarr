@@ -11,8 +11,6 @@ import { TMDB_CONTENT_LANGUAGES } from '../../lib/tmdb/language';
 
 export const prerender = false;
 
-const EMPTY_ARR: ArrSnapshot = { instance: null, qualityProfiles: [], tags: [] };
-
 let loadError: string | null = null;
 let radarr: ArrSnapshot = { instance: null, qualityProfiles: [], tags: [] };
 let sonarr: ArrSnapshot = { instance: null, qualityProfiles: [], tags: [] };
@@ -39,7 +37,7 @@ try {
 		error: job.error,
 	}));
 } catch (error) {
-	const isConfigError = error instanceof Error && /DATABASE_URL|POSTGRES_URL/.test(error.message);
+	const isConfigError = error instanceof Error && /DATABASE_URL/.test(error.message);
 	if (!isConfigError) {
 		logger.error({ err: error }, 'settings page failed');
 	}

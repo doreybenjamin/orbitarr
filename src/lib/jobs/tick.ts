@@ -7,8 +7,7 @@ import { claimNextJob, executeJob, reclaimStaleJobs, releaseJob } from './runner
 import { ensureTrendingFresh } from '../tmdb/trending';
 
 /** Time budget for a tick run inside an HTTP request ("Sync now"), leaving headroom for the response. */
-export const SERVERLESS_SYNC_BUDGET_MS = 42_000;
-const DEFAULT_BUDGET_MS = SERVERLESS_SYNC_BUDGET_MS;
+export const SYNC_BUDGET_MS = 42_000;
 const MIN_REMAINING_MS = 5_000;
 /** Do not re-enqueue full Arr library sync more often than this (unless forceArrSync). */
 export const ARR_LIBRARY_SYNC_TTL_MS = 20 * 60 * 1000;
@@ -85,7 +84,7 @@ export async function runSyncTick(options: {
 	forceArrSync?: boolean;
 }) {
 	const started = Date.now();
-	const budgetMs = options.budgetMs ?? DEFAULT_BUDGET_MS;
+	const budgetMs = options.budgetMs ?? SYNC_BUDGET_MS;
 	await reclaimStaleJobs();
 	await clearObsoleteJobFailures();
 	await enqueueDueWork({ forceArrSync: options.forceArrSync });

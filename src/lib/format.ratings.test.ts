@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { formatKnownForTitles, formatVoteAverage, mediaCardMeta, talentCardMeta, talentListCardMeta, suggestedTalentCardMeta, posterRatingLabel } from './format';
+import { formatVoteAverage, mediaCardMeta, talentListCardMeta, suggestedTalentCardMeta, posterRatingLabel } from './format';
 
 describe('media ratings and talent associations', () => {
 	it('formats TMDb vote averages for display', () => {
@@ -22,12 +22,6 @@ describe('media ratings and talent associations', () => {
 			),
 			'2010 · Dom Cobb',
 		);
-	});
-
-	it('summarizes known-for titles for talent cards', () => {
-		assert.equal(formatKnownForTitles(['Inception', 'The Dark Knight', 'Interstellar']), 'Inception, The Dark Knight, Interstellar');
-		assert.equal(talentCardMeta({ department: 'Acting', knownFor: ['Dune', 'Blade Runner 2049'] }), 'Dune, Blade Runner 2049');
-		assert.equal(talentCardMeta({ department: 'Directing', followed: true }), 'Directing · Following');
 	});
 
 	it('shows country on talent list cards', () => {

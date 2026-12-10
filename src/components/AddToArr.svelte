@@ -188,7 +188,7 @@
 				{/if}
 			</div>
 			{#if uiProfiles.length === 0}
-				<p class="text-sm text-orbit-warn">
+				<p class="text-sm text-orbitarr-warn">
 					{catalogPending
 						? `Loading ${target} profiles…`
 						: `Save and test ${target} in Settings to load quality profiles.`}
@@ -196,7 +196,7 @@
 			{:else}
 				<div class="flex flex-wrap items-end gap-3">
 					<label class="block space-y-2 text-sm">
-						<span class="text-orbit-muted">Quality profile</span>
+						<span class="text-orbitarr-muted">Quality profile</span>
 						<select class="ui-select" bind:value={qualityProfileId}>
 							{#each uiProfiles as profile (profile.id)}
 								<option value={profile.id}>{profile.name}</option>
@@ -209,7 +209,7 @@
 				</div>
 				{#if uiTags.length > 0}
 					<div>
-						<p class="mb-2 text-sm text-orbit-muted">Tags</p>
+						<p class="mb-2 text-sm text-orbitarr-muted">Tags</p>
 						<div class="flex flex-wrap gap-3">
 							{#each uiTags as tag (tag.id)}
 								<label class="flex items-center gap-2 text-sm">
@@ -227,10 +227,10 @@
 			{/if}
 		{/if}
 		{#if status}
-			<p class="text-sm text-orbit-ok">{status}</p>
+			<p class="text-sm text-orbitarr-ok">{status}</p>
 		{/if}
 		{#if error}
-			<p class="text-sm text-orbit-danger" role="alert">{error}</p>
+			<p class="text-sm text-orbitarr-danger" role="alert">{error}</p>
 		{/if}
 	</div>
 {/if}

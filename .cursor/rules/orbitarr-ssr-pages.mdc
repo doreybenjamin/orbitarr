@@ -6,7 +6,7 @@ alwaysApply: false
 
 # SSR pages (catalog + talent)
 
-Rules from the production rework (serverless timeouts, DB pool of 1). Do not reintroduce those regressions.
+Rules from the performance rework (slow requests, DB pool of 1). Do not reintroduce those regressions.
 
 ## Movie / series pages
 
@@ -18,7 +18,7 @@ Rules from the production rework (serverless timeouts, DB pool of 1). Do not rei
 ## Talent page
 
 - Single entry point: `loadTalentPageOverview(tmdbId)` (talent + follow + roles). **No** `tmdb.personDetails` / `upsertTalentFromPerson` in the Astro page.
-- Filmography: `ensureTalentFilmographyLoaded(talent)` on the server; no separate `getTalentByTmdbId` + `getFollowForTalent` + `listTalentRoles` queries.
+- Filmography: `ensureTalentFilmographyLoaded(talent)` on the server; no separate queries for the follow or the roles.
 - Filmography / upcoming: paginate; no per-title TMDb loading when rendering a list.
 
 ## Home and trending

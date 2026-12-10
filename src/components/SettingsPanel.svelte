@@ -44,15 +44,13 @@
 </script>
 
 {#if loadError}
-	<p class="mb-8 text-sm text-orbit-danger" role="alert">{loadError}</p>
+	<p class="mb-8 text-sm text-orbitarr-danger" role="alert">{loadError}</p>
 {/if}
 
 <section class="ui-panel mb-6 space-y-3">
 	<h2 class="text-xl font-semibold tracking-tight">Metadata</h2>
-	<p class="text-sm text-orbit-muted">
-		TMDb is configured with a server-side credential. It never appears in the browser.
-	</p>
-	<p class={['text-sm', tmdbConfigured ? 'text-orbit-ok' : 'text-orbit-warn']}>
+	<p class="text-sm text-orbitarr-muted">The TMDB key stays on the server. It never appears in the browser.</p>
+	<p class={['text-sm', tmdbConfigured ? 'text-orbitarr-ok' : 'text-orbitarr-warn']}>
 		{tmdbConfigured ? 'TMDB credentials are available.' : 'Add a TMDB token or API key to search and sync.'}
 	</p>
 	<TmdbCredentialsForm accessToken={tmdbAccessToken} apiKey={tmdbApiKey} />
@@ -64,7 +62,7 @@
 
 <section id="sync" class="ui-panel mt-6 space-y-4">
 	<h2 class="text-xl font-semibold tracking-tight">Sync</h2>
-	<p class="text-sm text-orbit-muted">
+	<p class="text-sm text-orbitarr-muted">
 		Failed rows below explain why a run stopped. Orbitarr does not retry validation errors.
 	</p>
 	<SyncNow jobs={jobs} />

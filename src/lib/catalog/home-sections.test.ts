@@ -3,9 +3,6 @@ import { describe, it } from 'node:test';
 import {
 	buildHomeUpcomingSections,
 	buildMultiTalentSectionItems,
-	firstMultiTalentItemForPage,
-	firstMultiTalentMissingArrUpcomingItem,
-	firstMultiTalentUpcomingItem,
 	splitHomeUpcomingSectionsForSuggestedTalents,
 } from './home-sections';
 import type { CatalogPoster } from '../query/catalog';
@@ -113,75 +110,6 @@ describe('buildHomeUpcomingSections', () => {
 		assert.deepEqual(
 			multi.items.map((item) => item.media.title),
 			['Four talents', 'Three talents', 'Two talents'],
-		);
-	});
-
-	it('starts multi-talent section with the top upcoming page multi-talent title', () => {
-		const upcoming = [
-			row({
-				media: { ...row().media, id: '1', title: 'Single talent hit' },
-				followedTalentCount: 1,
-			}),
-			row({
-				media: { ...row().media, id: '2', title: 'Dune : Troisième partie', tmdbId: 2 },
-				followedTalentCount: 9,
-			}),
-			row({
-				media: { ...row().media, id: '3', title: 'Heart of the Beast', tmdbId: 3 },
-				followedTalentCount: 4,
-			}),
-		];
-
-		const expected = firstMultiTalentUpcomingItem(upcoming);
-		const multi = buildHomeUpcomingSections(upcoming).find(
-			(section) => section.id === 'upcoming-multi-talent',
-		);
-		assert.ok(expected);
-		assert.ok(multi);
-		assert.equal(multi.items[0]?.media.title, expected.media.title);
-		assert.equal(multi.items[0]?.media.title, 'Dune : Troisième partie');
-	});
-
-	it('starts multi-talent missing arr section with the top /upcoming page title', () => {
-		const upcoming = [
-			row({
-				media: { ...row().media, id: '1', title: 'Single missing', tmdbId: 1 },
-				followedTalentCount: 1,
-			}),
-			row({
-				media: { ...row().media, id: '2', title: 'Top missing multi', tmdbId: 2 },
-				followedTalentCount: 6,
-			}),
-			row({
-				media: { ...row().media, id: '3', title: 'In arr multi', tmdbId: 3 },
-				followedTalentCount: 9,
-				hasFile: true,
-				arrStatus: 'downloadClientUnavailable',
-			}),
-			row({
-				media: { ...row().media, id: '4', title: 'The History of Concrete', tmdbId: 4 },
-				followedTalentCount: 3,
-			}),
-		];
-
-		const expected = firstMultiTalentMissingArrUpcomingItem(upcoming);
-		const section = buildHomeUpcomingSections(upcoming).find(
-			(s) => s.id === 'upcoming-multi-talent-missing-arr',
-		);
-		assert.ok(expected);
-		assert.ok(section);
-		assert.equal(section.items[0]?.media.title, expected.media.title);
-		assert.equal(section.items[0]?.media.title, 'Top missing multi');
-		assert.equal(
-			firstMultiTalentItemForPage(upcoming, {
-				type: 'all',
-				talentTmdbId: null,
-				arr: 'missing',
-				year: null,
-				country: null,
-				sort: 'followed-talents-desc',
-			})?.media.title,
-			'Top missing multi',
 		);
 	});
 

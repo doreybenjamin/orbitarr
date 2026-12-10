@@ -1,7 +1,6 @@
 .git
 .github
 .cursor
-.agents
 .astro
 node_modules
 dist
@@ -13,4 +12,5 @@ note.md
 .env.*
 !.env.example
 *.log
-benchmark-results.json
+.data
+demo

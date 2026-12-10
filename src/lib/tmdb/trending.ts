@@ -1,4 +1,4 @@
-import { eq, inArray } from 'drizzle-orm';
+import { inArray } from 'drizzle-orm';
 import { getDb } from '../db/client';
 import { tmdbLists } from '../db/schema';
 import { upsertMediaStubs, type MediaStub } from '../media/store';
@@ -43,7 +43,7 @@ export function parseTrendingResults(
 			voteAverage: asFiniteNumber(row.vote_average),
 			originCountries: parseOriginCountries(row.origin_country),
 		});
-		if (stubs.length >= TRENDING_LIMIT) break;
+		if (stubs.length >= max) break;
 	}
 	return stubs;
 }
@@ -128,14 +128,4 @@ export function parseTmdbIdList(value: unknown): number[] {
 		if (Number.isInteger(id) && id > 0) ids.push(id);
 	}
 	return ids;
-}
-
-export async function cachedTrendingIds(listKey: string): Promise<number[]> {
-	try {
-		const [cached] = await getDb().select().from(tmdbLists).where(eq(tmdbLists.listKey, listKey)).limit(1);
-		return parseTmdbIdList(cached?.tmdbIds);
-	} catch (error) {
-		logger.warn({ err: error, listKey }, 'TMDb trending cache unread');
-		return [];
-	}
 }

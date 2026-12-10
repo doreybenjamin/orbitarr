@@ -100,12 +100,12 @@
 </script>
 
 <div class="space-y-4">
-	<p class="text-sm text-orbit-muted">
+	<p class="text-sm text-orbitarr-muted">
 		TMDB credentials are optional in the environment. If a variable is set, it wins and cannot be edited
 		here. Otherwise the household value is stored encrypted and never sent back to the browser.
 	</p>
 	<label class="block max-w-lg space-y-2">
-		<span class="text-sm text-orbit-muted">v4 read access token</span>
+		<span class="text-sm text-orbitarr-muted">v4 read access token</span>
 		<input
 			class="ui-input"
 			type="password"
@@ -115,10 +115,10 @@
 			bind:value={token}
 			aria-label="TMDB v4 access token"
 		/>
-		<p class="text-sm text-orbit-muted">{slotLabel(accessToken)}</p>
+		<p class="text-sm text-orbitarr-muted">{slotLabel(accessToken)}</p>
 	</label>
 	<label class="block max-w-lg space-y-2">
-		<span class="text-sm text-orbit-muted">v3 API key</span>
+		<span class="text-sm text-orbitarr-muted">v3 API key</span>
 		<input
 			class="ui-input"
 			type="password"
@@ -128,7 +128,7 @@
 			bind:value={key}
 			aria-label="TMDB v3 API key"
 		/>
-		<p class="text-sm text-orbit-muted">{slotLabel(apiKey)}. Used only when no v4 token is available.</p>
+		<p class="text-sm text-orbitarr-muted">{slotLabel(apiKey)}. Used only when no v4 token is available.</p>
 	</label>
 	<div class="flex flex-wrap gap-3">
 		<button class="ui-btn" type="button" disabled={pending || (tokenLocked && keyLocked)} onclick={save}>
@@ -147,9 +147,9 @@
 		{/if}
 	</div>
 	{#if status}
-		<p class="text-sm text-orbit-ok" role="status">{status}</p>
+		<p class="text-sm text-orbitarr-ok" role="status">{status}</p>
 	{/if}
 	{#if error}
-		<p class="text-sm text-orbit-danger" role="alert">{error}</p>
+		<p class="text-sm text-orbitarr-danger" role="alert">{error}</p>
 	{/if}
 </div>

@@ -40,26 +40,6 @@ export function mediaCardMeta(
 	return [mediaYear(item), extra].filter(Boolean).join(' · ');
 }
 
-export function formatKnownForTitles(titles: string[], limit = 3): string | null {
-	const unique = [...new Set(titles.map((title) => title.trim()).filter(Boolean))];
-	if (unique.length === 0) {
-		return null;
-	}
-	return unique.slice(0, limit).join(', ');
-}
-
-export function talentCardMeta(options: {
-	department?: string | null;
-	knownFor?: string[] | null;
-	followed?: boolean;
-}): string {
-	const association =
-		formatKnownForTitles(options.knownFor ?? []) ??
-		options.department?.trim() ??
-		'Talent';
-	return options.followed ? `${association} · Following` : association;
-}
-
 export function suggestedTalentCardMeta(collabCount: number): string {
 	if (!Number.isFinite(collabCount) || collabCount <= 0) {
 		return 'Collaboration with people you follow';

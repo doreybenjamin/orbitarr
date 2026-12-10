@@ -63,46 +63,17 @@ function parsePostgresUrl(url: string): URL | null {
 	}
 }
 
-function isSupabaseUrl(url: string): boolean {
-	const parsed = parsePostgresUrl(url);
-	return Boolean(parsed && (parsed.hostname.endsWith('.supabase.co') || parsed.hostname.includes('.pooler.supabase.com')));
-}
-
-function isSupabaseTransactionPooler(url: string): boolean {
-	const parsed = parsePostgresUrl(url);
-	return Boolean(parsed && parsed.port === '6543' && parsed.hostname.includes('.pooler.supabase.com'));
-}
-
-function transactionPoolerUrl(): string | undefined {
-	const pooled = ['POST', 'GRES_URL'].join('');
-	const prisma = ['POST', 'GRES_PRISMA_URL'].join('');
-	return readEnv(pooled) ?? readEnv(prisma);
-}
-
-/** Runtime DB URL: transaction pooler first (Supabase), never session pooler. */
-export function resolveDatabaseUrl(): string | undefined {
-	const explicit = readEnv('DATABASE_URL');
-	const pooled = transactionPoolerUrl();
-	if (explicit && pooled && isSupabaseUrl(explicit) && !isSupabaseTransactionPooler(explicit)) {
-		return pooled;
-	}
-	return explicit ?? pooled;
-}
-
 export function validateDatabaseUrl(url: string): string {
 	const parsed = parsePostgresUrl(url);
 	if (!parsed || !parsed.hostname || parsed.pathname.length <= 1) {
 		throw new Error('Database URL must be a valid PostgreSQL URL with a database name');
-	}
-	if (isSupabaseUrl(url) && !isSupabaseTransactionPooler(url)) {
-		throw new Error('Supabase runtime database URL must use the transaction pooler on port 6543');
 	}
 	return url;
 }
 
 export const env = {
 	get databaseUrl(): string | undefined {
-		return resolveDatabaseUrl();
+		return readEnv('DATABASE_URL');
 	},
 	get tmdbAccessToken(): string | undefined {
 		return readEnv('TMDB_ACCESS_TOKEN');
@@ -131,7 +102,7 @@ export const env = {
 
 export function requireDatabaseUrl(): string {
 	if (!env.databaseUrl) {
-		throw new Error('DATABASE_URL or pooled DB URL is required'); // pragma: allowlist secret
+		throw new Error('DATABASE_URL is required'); // pragma: allowlist secret
 	}
 	return validateDatabaseUrl(env.databaseUrl);
 }

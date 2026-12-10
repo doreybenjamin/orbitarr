@@ -125,18 +125,18 @@
 <section class="ui-panel mb-6 space-y-4">
 	<div class="space-y-2">
 		<h2 class="text-xl font-semibold tracking-tight">{title}</h2>
-		<p class="text-sm text-orbit-muted">
+		<p class="text-sm text-orbitarr-muted">
 			API keys are stored in the database, encrypted at rest, and are never returned to the browser.
 			There is no environment variable for these keys. The test uses
-			the official endpoint <code class="text-orbit-paper">/api/v3/system/status</code>.
+			the official endpoint <code class="text-orbitarr-paper">/api/v3/system/status</code>.
 		</p>
 	</div>
 	<label class="block max-w-lg space-y-2">
-		<span class="text-sm text-orbit-muted">Name</span>
+		<span class="text-sm text-orbitarr-muted">Name</span>
 		<input class="ui-input" type="text" bind:value={name} />
 	</label>
 	<label class="block max-w-lg space-y-2">
-		<span class="text-sm text-orbit-muted">Base URL</span>
+		<span class="text-sm text-orbitarr-muted">Base URL</span>
 		<input
 			class="ui-input"
 			type="url"
@@ -146,7 +146,7 @@
 		/>
 	</label>
 	<label class="block max-w-lg space-y-2">
-		<span class="text-sm text-orbit-muted">API key</span>
+		<span class="text-sm text-orbitarr-muted">API key</span>
 		<input
 			class="ui-input"
 			type="password"
@@ -156,7 +156,7 @@
 		/>
 	</label>
 	<label class="block max-w-lg space-y-2">
-		<span class="text-sm text-orbit-muted">Default root folder (optional)</span>
+		<span class="text-sm text-orbitarr-muted">Default root folder (optional)</span>
 		<input class="ui-input" type="text" bind:value={defaultRootFolderPath} />
 	</label>
 	<label class="flex items-center gap-2 text-sm">
@@ -172,13 +172,13 @@
 		</button>
 	</div>
 	{#if status}
-		<p class="text-sm text-orbit-ok">{status}</p>
+		<p class="text-sm text-orbitarr-ok">{status}</p>
 	{/if}
 	{#if error}
-		<p class="text-sm text-orbit-danger" role="alert">{error}</p>
+		<p class="text-sm text-orbitarr-danger" role="alert">{error}</p>
 	{/if}
 	{#if snapshot.instance}
-		<p class="text-sm text-orbit-muted">
+		<p class="text-sm text-orbitarr-muted">
 			Last test:
 			{snapshot.instance.lastTestOk === true
 				? 'ok'
@@ -192,9 +192,9 @@
 	{/if}
 	<div class="grid gap-6 sm:grid-cols-2">
 		<div>
-			<h3 class="mb-2 text-sm text-orbit-muted">Quality profiles</h3>
+			<h3 class="mb-2 text-sm text-orbitarr-muted">Quality profiles</h3>
 			{#if snapshot.qualityProfiles.length === 0}
-				<p class="text-sm text-orbit-muted">None cached. Save and test to import them.</p>
+				<p class="text-sm text-orbitarr-muted">None cached. Save and test to import them.</p>
 			{:else}
 				<ul class="space-y-1 text-sm">
 					{#each snapshot.qualityProfiles as profile (profile.externalId ?? profile.name)}
@@ -204,9 +204,9 @@
 			{/if}
 		</div>
 		<div>
-			<h3 class="mb-2 text-sm text-orbit-muted">Tags</h3>
+			<h3 class="mb-2 text-sm text-orbitarr-muted">Tags</h3>
 			{#if snapshot.tags.length === 0}
-				<p class="text-sm text-orbit-muted">None cached yet.</p>
+				<p class="text-sm text-orbitarr-muted">None cached yet.</p>
 			{:else}
 				<ul class="space-y-1 text-sm">
 					{#each snapshot.tags as tag (tag.externalId ?? tag.label)}

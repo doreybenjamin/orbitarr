@@ -69,7 +69,7 @@
 			{pending ? '…' : isHidden ? 'Show' : 'Hide'}
 		</button>
 		{#if error}
-			<p class={compact ? 'hide-title-error' : 'text-sm text-orbit-danger'} role="alert">{error}</p>
+			<p class={compact ? 'hide-title-error' : 'text-sm text-orbitarr-danger'} role="alert">{error}</p>
 		{/if}
 	</div>
 {/if}

@@ -238,22 +238,3 @@ export function parseFollowPatch(body: unknown): FollowPatch {
 	}
 	return patch;
 }
-
-export async function requestTalentRefresh(talentId: string) {
-	if (!isUuid(talentId)) {
-		throw new FollowValidationError('Invalid talent id');
-	}
-	if (!await tmdb.isConfigured()) {
-		throw new FollowValidationError('TMDb is not configured');
-	}
-	const [talent] = await getDb().select().from(talents).where(eq(talents.id, talentId)).limit(1);
-	if (!talent) {
-		return null;
-	}
-	await enqueueJob({ jobType: 'sync_talent', entityType: 'talent', entityId: talent.id });
-	const [updated] = await getDb().select().from(talents).where(eq(talents.id, talent.id)).limit(1);
-	return {
-		id: talent.id,
-		pending: !updated?.lastSyncedAt,
-	};
-}

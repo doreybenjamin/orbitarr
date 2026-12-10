@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-	catalogFilterFormEntries,
 	catalogFilterHref,
 	catalogFilterSearchQuery,
 	countActiveCatalogFilters,
@@ -259,27 +258,5 @@ describe('catalog list filters', () => {
 		assert.equal(describeCatalogGenres(['Documentaire']), 'Documentaire');
 		assert.equal(describeCatalogGenres(['Action', 'Comédie']), 'Action, Comédie');
 		assert.equal(describeCatalogGenres(['A', 'B', 'C']), '3 genres');
-	});
-
-	it('builds hidden form fields while omitting the active control', () => {
-		assert.deepEqual(
-			catalogFilterFormEntries(
-				{
-					type: 'movie',
-					talentTmdbId: 42,
-					arr: 'in-arr',
-					year: 2026,
-					country: null,
-					sort: 'title-asc',
-				},
-				{ talent: true },
-			),
-			[
-				{ name: 'type', value: 'movie' },
-				{ name: 'arr', value: 'in-arr' },
-				{ name: 'year', value: '2026' },
-				{ name: 'sort', value: 'title-asc' },
-			],
-		);
 	});
 });

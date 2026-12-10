@@ -37,10 +37,6 @@ export function isTalentRoleType(value: string): value is TalentRoleType {
 	return (TALENT_ROLE_TYPES as string[]).includes(value);
 }
 
-export function talentRoleFilterClass(roleType: TalentRoleType): string {
-	return `filter-tab-role filter-tab-role-${roleType}`;
-}
-
 export function roleFromDepartment(department: string | null | undefined): TalentRoleType | null {
 	switch ((department ?? '').toLowerCase()) {
 		case 'acting':

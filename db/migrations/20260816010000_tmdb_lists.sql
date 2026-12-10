@@ -5,5 +5,3 @@ CREATE TABLE "tmdb_lists" (
 	"tmdb_ids" integer[] DEFAULT '{}' NOT NULL,
 	"fetched_at" timestamp with time zone DEFAULT now() NOT NULL
 );
-
-ALTER TABLE "tmdb_lists" ENABLE ROW LEVEL SECURITY;

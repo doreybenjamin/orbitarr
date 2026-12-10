@@ -9,6 +9,3 @@ export const HOME_PEOPLE_PREVIEW = 20;
 
 /** Home: fetch pool for suggested collaborator talents. */
 export const HOME_SUGGESTED_TALENT_FETCH = 40;
-
-/** Home preview: suggested talents row (matches poster preview width). */
-export const HOME_SUGGESTED_TALENT_PREVIEW = 14;

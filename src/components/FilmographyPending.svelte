@@ -5,7 +5,7 @@
 	const INTERVAL_MS = 3000;
 
 	onMount(() => {
-		const key = `orbit-filmography-pending:${window.location.pathname}`;
+		const key = `orbitarr-filmography-pending:${window.location.pathname}`;
 		const count = Number(sessionStorage.getItem(key) ?? '0');
 		if (count >= MAX_RELOADS) {
 			return;
@@ -20,6 +20,6 @@
 	});
 </script>
 
-<p class="text-sm text-orbit-muted" aria-live="polite">
+<p class="text-sm text-orbitarr-muted" aria-live="polite">
 	Loading the filmography…
 </p>

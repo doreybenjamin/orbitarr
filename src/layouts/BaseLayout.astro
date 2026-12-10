@@ -68,7 +68,7 @@ if (loggedIn && !settingsActive && !hideNav) {
 			}
 		</style>
 	</head>
-	<body class="min-h-screen bg-orbit-ink text-orbit-paper antialiased">
+	<body class="min-h-screen bg-orbitarr-ink text-orbitarr-paper antialiased">
 		{
 			hideNav ? (
 				<div class="login-shell">
@@ -76,13 +76,13 @@ if (loggedIn && !settingsActive && !hideNav) {
 				</div>
 			) : (
 				<div class="app-root">
-					<input class="nav-toggle" id="orbit-nav" type="checkbox" />
-					<label class="nav-scrim md:hidden" for="orbit-nav">
+					<input class="nav-toggle" id="orbitarr-nav" type="checkbox" />
+					<label class="nav-scrim md:hidden" for="orbitarr-nav">
 						<span class="sr-only">Fermer le menu</span>
 					</label>
 					<div class="app-frame has-nav">
 					<aside class="sidebar">
-						<label class="nav-close md:hidden" for="orbit-nav" aria-label="Fermer le menu">
+						<label class="nav-close md:hidden" for="orbitarr-nav" aria-label="Fermer le menu">
 							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
 								<path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
 							</svg>
@@ -132,8 +132,8 @@ if (loggedIn && !settingsActive && !hideNav) {
 						<div class="sidebar-footer">
 							<a class:list={['sidebar-link', settingsActive && 'is-active']} href="/settings" aria-current={settingsActive ? 'page' : undefined}>
 								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+									<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" stroke-linecap="round" stroke-linejoin="round" />
 									<circle cx="12" cy="12" r="3" />
-									<path d="M12 4.5v1.4M12 18.1v1.4M4.5 12h1.4M18.1 12h1.4M6.4 6.4l1 1M16.6 16.6l1 1M17.6 6.4l-1 1M7.4 16.6l-1 1" stroke-linecap="round" />
 								</svg>
 								Settings
 							</a>
@@ -158,11 +158,13 @@ if (loggedIn && !settingsActive && !hideNav) {
 						</header>
 						<main class="app-content">
 							{showTmdbSetup && (
-								<p class="ui-panel mb-6 text-sm text-orbit-warn" role="status">
-									TMDB is not configured yet.
-									<a class="text-orbit-paper" href="/settings">Add a token or API key in Settings</a>
-									to search and sync. Radarr and Sonarr keys are saved there too, encrypted.
-								</p>
+								<div class="ui-panel mb-6 flex flex-wrap items-center justify-between gap-4 text-sm" role="status">
+									<div>
+										<p class="font-semibold text-orbitarr-warn">Add your TMDB key to use Orbitarr fully.</p>
+										<p class="text-orbitarr-muted">It is needed to search, follow people and find upcoming releases.</p>
+									</div>
+									<a class="ui-btn" href="/settings">Add key in Settings</a>
+								</div>
 							)}
 							<slot />
 						</main>
@@ -195,11 +197,11 @@ if (loggedIn && !settingsActive && !hideNav) {
 							</svg>
 							<span>Activity</span>
 						</a>
-						<label class="mobile-nav-more" for="orbit-nav" aria-label="Options">
+						<label class="mobile-nav-more" for="orbitarr-nav" aria-label="Options">
 							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
 								<path d="M5 7h14M5 12h14M5 17h14" stroke-linecap="round" />
 							</svg>
-							<span>Plus</span>
+							<span>More</span>
 						</label>
 					</nav>
 				</div>
@@ -208,7 +210,7 @@ if (loggedIn && !settingsActive && !hideNav) {
 		<script is:inline>
 			for (const control of document.querySelectorAll('.sidebar a, .sidebar button[type="submit"]')) {
 				control.addEventListener('click', () => {
-					const toggle = document.getElementById('orbit-nav');
+					const toggle = document.getElementById('orbitarr-nav');
 					if (toggle instanceof HTMLInputElement) {
 						toggle.checked = false;
 					}

@@ -5,7 +5,7 @@
   "terminals": [
     {
       "name": "astro-dev",
-      "command": "npm run dev"
+      "command": "COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm dev"
     }
   ]
 }

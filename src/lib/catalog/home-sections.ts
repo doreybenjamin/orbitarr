@@ -79,25 +79,6 @@ function sectionHref(filters: CatalogListFilters): string {
 	return catalogFilterHref(UPCOMING_BASE, filters);
 }
 
-/** First multi-talent title for a /upcoming page matching the section filters. */
-export function firstMultiTalentItemForPage(
-	upcoming: CatalogPoster[],
-	filters: CatalogListFilters,
-): CatalogPoster | null {
-	const pageOrder = filterCatalogRows(upcoming, { ...filters, sort: 'followed-talents-desc' });
-	return pageOrder.find((row) => (row.followedTalentCount ?? 1) >= 2) ?? null;
-}
-
-/** First title on /upcoming?sort=followed-talents-desc with multiple followed talents. */
-export function firstMultiTalentUpcomingItem(upcoming: CatalogPoster[]): CatalogPoster | null {
-	return firstMultiTalentItemForPage(upcoming, BASE_FILTERS);
-}
-
-/** First title on /upcoming?arr=missing&sort=followed-talents-desc with multiple followed talents. */
-export function firstMultiTalentMissingArrUpcomingItem(upcoming: CatalogPoster[]): CatalogPoster | null {
-	return firstMultiTalentItemForPage(upcoming, { ...BASE_FILTERS, arr: 'missing' });
-}
-
 const SUGGESTED_TALENTS_INSERT_BEFORE = 'upcoming-multi-talent-missing-arr';
 const SUGGESTED_TALENTS_INSERT_AFTER = 'upcoming-multi-talent';
 

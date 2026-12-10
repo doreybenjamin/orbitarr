@@ -1,23 +1,12 @@
 ---
-description: Radarr/Sonarr UI - QuickAdd posters, AddToArr title page, no Hide on hover
+description: Radarr/Sonarr UI - AddToArr on title pages, no Hide on hover
 globs: "**/*.{astro,svelte,css}"
 alwaysApply: false
 ---
 
-# Arr UI (posters + title pages)
+# Arr UI (title pages)
 
-Two complementary manual-add surfaces. Do not merge them or remove one without an explicit product request.
-
-## Poster grids
-
-Pages: `src/pages/index.astro`, `src/pages/upcoming/index.astro`, `src/pages/talent/[tmdbId].astro` (upcoming + filmography).
-
-- Structure: `<div class="poster-with-action">` → `PosterCard` → `QuickAdd` when eligible.
-- Resolve on the server only, with `resolveQuickAdd(row, follow, snapshot)` (`src/lib/arr/quick-add.ts`). Do not copy the profile/tags/eligibility logic into Astro pages.
-- Snapshots: `loadLocalArrSnapshot('radarr'|'sonarr')`. Home / Upcoming also use `followQuickAddByTmdbId()` to map talent → follow preferences.
-- Profile: `selected*QualityProfileId` → `recommended*QualityProfileId` → first local profile. Tags: `selected*TagIds` → `recommended*TagIds`.
-- Show `QuickAdd` only when `quickAdd.canAdd` (not already in Arr, not hidden, not Present/Prepared).
-- **Forbidden**: wrapping these grids with `HideTitle` or a hover "Hide" button. Hiding stays on `src/pages/hidden/index.astro` only.
+Titles are added to Radarr/Sonarr from their title page only. Poster grids show status badges, without add or hide buttons; hiding stays on `src/pages/hidden/index.astro`.
 
 ## Title pages
 
@@ -30,19 +19,7 @@ Pages: `src/pages/movies/[tmdbId].astro`, `src/pages/series/[tmdbId].astro`.
 
 ## Components and API
 
-- `QuickAdd.svelte`: POST `/api/media/add` with `{ type, tmdbId, qualityProfileId, tagIds }`. Call `event.stopPropagation()` so it does not navigate to the title page.
+- `AddToArr.svelte`: POST `/api/media/add` with `{ type, tmdbId, qualityProfileId, tagIds }`.
+- The form preselects the first local quality profile and no tags.
 - Never call Radarr/Sonarr from the browser. Never hardcode profile or tag IDs.
-
-## CSS
-
-- Keep `.poster-with-action`, `.quick-add`, `.quick-add-btn` and their reveal on `:hover` / `:focus-within` (always visible under `@media (hover: none)`).
-- Do not delete the `.quick-add` styles during a poster refactor.
-
-## UI copy
-
-- Do not reintroduce "add from the title page" text on Home / Upcoming when `QuickAdd` is present.
 - `AddToArr` success message: short ("Added to Radarr/Sonarr"), no unnecessary technical detail.
-
-## Tests
-
-- Quick-add business rules: `src/lib/arr/quick-add.ts` + `src/lib/arr/quick-add.test.ts`. Update the tests if eligibility or profile/tag resolution changes.

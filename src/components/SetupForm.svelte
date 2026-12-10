@@ -34,7 +34,7 @@
 
 <form class="max-w-sm space-y-5" onsubmit={submit}>
 	<label class="block space-y-2">
-		<span class="text-sm text-orbit-muted">Password (8 characters or more)</span>
+		<span class="text-sm text-orbitarr-muted">Password (8 characters or more)</span>
 		<input
 			class="ui-input"
 			type="password"
@@ -46,7 +46,7 @@
 		/>
 	</label>
 	<label class="block space-y-2">
-		<span class="text-sm text-orbit-muted">Confirm password</span>
+		<span class="text-sm text-orbitarr-muted">Confirm password</span>
 		<input
 			class="ui-input"
 			type="password"
@@ -58,7 +58,7 @@
 		/>
 	</label>
 	{#if error}
-		<p class="text-sm text-orbit-danger" role="alert">{error}</p>
+		<p class="text-sm text-orbitarr-danger" role="alert">{error}</p>
 	{/if}
 	<button class="ui-btn" type="submit" disabled={pending}>
 		{pending ? 'Saving…' : 'Set password'}

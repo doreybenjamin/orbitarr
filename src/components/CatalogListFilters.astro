@@ -83,7 +83,7 @@ const {
 
 function filterTabHref(patch: Partial<CatalogListFilters>): string {
 	const href = catalogFilterHref(basePath, filters, patch);
-	const url = new URL(href, 'https://orbit.local');
+	const url = new URL(href, 'https://orbitarr.local');
 	for (const [key, value] of Object.entries(preserveQuery)) {
 		if (value) {
 			url.searchParams.set(key, value);

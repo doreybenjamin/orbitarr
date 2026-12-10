@@ -11,6 +11,14 @@ const MEDIA_SYNC_BUDGET_MS = 20_000;
 
 const mediaNeedsSync = or(isNull(media.lastSyncedAt), isNull(media.voteAverage));
 
+/**
+ * A batch that synced nothing (no TMDb key, only unavailable titles) would be queued again
+ * immediately, forever. The next tick retries those titles instead.
+ */
+export function shouldQueueNextBatch(synced: number, hasRemaining: boolean): boolean {
+	return hasRemaining && synced > 0;
+}
+
 export async function runSyncMedia(_job: ClaimedJob): Promise<void> {
 	const stale = await getDb()
 		.select()
@@ -48,7 +56,7 @@ export async function runSyncMedia(_job: ClaimedJob): Promise<void> {
 		.from(media)
 		.where(mediaNeedsSync)
 		.limit(1);
-	if (remaining[0]) {
+	if (shouldQueueNextBatch(synced, remaining.length > 0)) {
 		await enqueueJob({ jobType: 'sync_media', entityType: 'media', entityId: 'stale' });
 	}
 

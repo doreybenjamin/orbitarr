@@ -1,15 +1,10 @@
 #!/bin/sh
-# Applies supabase/migrations/*.sql once each, in filename order.
-# Plain Postgres has no Supabase roles, so create the ones the migrations reference.
+# Applies db/migrations/*.sql once each, in filename order.
 set -eu
 
 PSQL="psql -v ON_ERROR_STOP=1 -q"
 
 $PSQL <<'SQL'
-DO $$ BEGIN
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
-END $$;
 CREATE TABLE IF NOT EXISTS public.orbitarr_applied_migrations (
   filename text PRIMARY KEY,
   applied_at timestamptz NOT NULL DEFAULT now()

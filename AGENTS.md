@@ -1,42 +1,23 @@
 # Agent instructions
 
-## Cloud agent environment
+## Deployment
 
-- Install: `bash .cursor/install.sh` (already run at boot if the environment is prebuilt).
+Orbitarr is deployed with Docker only: `docker-compose.yml` runs `db`, `migrate`, `web` and `worker` from the one image built by `Dockerfile`. Do not add code or settings for another hosting platform.
+
+## Cursor cloud environment
+
+- Install: `bash .cursor/install.sh` (already run at boot if the environment is prebuilt). It uses a system PostgreSQL instead of the Compose `db` service, then applies the schema with the same `docker/migrate.sh` as the deployment.
 - Dev server: `pnpm dev` → http://localhost:4321
-- Tests: `pnpm test`, `pnpm build`
-- Local auth: see README, Development.
+- Checks: `pnpm typecheck`, `pnpm test`, `pnpm build`
+- Local setup outside Cursor: `cp .env.example .env && pnpm db:up && pnpm dev` (see README, Development).
 
 Do not modify `src/lib/server/auth.ts` or other files outside the scope of the task.
 
-## Apply database migrations before deploying
+## Database migrations
 
-**Required reminder**: any PR that changes the SQL schema must apply its migration to the database **before** the code that depends on it is deployed.
+The canonical history is `db/migrations/`; `src/lib/db/schema.ts` (Drizzle) is only the query layer.
 
-### When this applies
-
-- A new or modified file in `supabase/migrations/`
-- A change in `src/lib/db/schema.ts` (Drizzle) that adds columns, tables, indexes, or constraints used by the code
-
-### Procedure
-
-1. **Identify** the migrations to apply (files added or modified under `supabase/migrations/`).
-2. **Apply** them to the production database dedicated to this app:
-   - Supabase MCP: `apply_migration` with the file's SQL, or
-   - CLI: `supabase db push` (linked to this app's project), or
-   - Self-hosted Docker: `docker compose up` re-runs the `migrate` service, which applies each new file once.
-3. **Verify** the migration is in place (`list_migrations`, or `information_schema.columns` / `pg_indexes` for the expected column or table).
-4. **Only then** merge the PR or let the deployment ship code that reads or writes those columns.
-
-### Never
-
-- Merge or deploy Drizzle/SQL code that references a column missing in production (for example the `vote_average` regression: SQL error `42703`, 5xx pages).
-- Treat `pnpm db:generate` or the Drizzle snapshot as the production source of truth. The canonical history is `supabase/migrations/` (see README).
-
-### Recommended order
-
-```
-production migration → merge PR → deploy → smoke test the touched route
-```
-
-If a PR was merged without its migration, apply it **immediately**, then check the logs for `42703` and `db_operation`.
+- To change the schema, add a new additive `.sql` file there and mirror it in `schema.ts`, in the same PR.
+- Never edit or rename a migration that has already been released: `migrate` tracks applied files by name.
+- In Docker, `web` and `worker` start only after `migrate` has succeeded, so updating the stack (`docker compose pull && docker compose up -d`, or `up -d --build` from source) applies the schema before the new code runs.
+- Check with the `orbitarr_applied_migrations` table. SQL error `42703` in the logs means a migration is missing from the image or was not applied.

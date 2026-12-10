@@ -2,6 +2,7 @@
   "name": "orbitarr",
   "type": "module",
   "license": "Apache-2.0",
+  "packageManager": "pnpm@11.22.0",
   "version": "0.1.0",
   "engines": {
     "node": ">=22.12.0"
@@ -12,11 +13,12 @@
     "preview": "astro preview",
     "astro": "astro",
     "worker": "tsx src/worker/index.ts",
-    "test": "tsx --test src/lib/recommend/engine.test.ts src/lib/tmdb/client.test.ts src/lib/tmdb/language.test.ts src/lib/tmdb/credits.test.ts src/lib/tmdb/trending.test.ts src/lib/talent/roles.test.ts src/lib/talent/known-for.test.ts src/lib/activity.test.ts src/lib/arr/parse.test.ts src/lib/media/hydrate.test.ts src/lib/media/title-credits-headline.test.ts src/lib/format.test.ts src/lib/format.ratings.test.ts src/lib/search/parse.test.ts src/lib/server/env.test.ts src/lib/server/password.test.ts src/lib/settings/service-credentials.test.ts src/lib/db/client.test.ts src/lib/architecture.test.ts src/lib/avatar.test.ts src/lib/catalog/filters.test.ts src/lib/catalog/list-source.test.ts src/lib/catalog/countries.test.ts src/lib/catalog/home-sections.test.ts src/lib/catalog/home-upcoming-layout.test.ts src/lib/query/pagination.test.ts",
+    "test": "tsx --test src/lib/recommend/engine.test.ts src/lib/tmdb/client.test.ts src/lib/tmdb/language.test.ts src/lib/tmdb/credits.test.ts src/lib/tmdb/trending.test.ts src/lib/talent/roles.test.ts src/lib/talent/known-for.test.ts src/lib/activity.test.ts src/lib/arr/parse.test.ts src/lib/media/hydrate.test.ts src/lib/jobs/handlers/sync-media.test.ts src/lib/media/title-credits-headline.test.ts src/lib/format.test.ts src/lib/format.ratings.test.ts src/lib/search/parse.test.ts src/lib/server/env.test.ts src/lib/server/password.test.ts src/lib/settings/service-credentials.test.ts src/lib/db/client.test.ts src/lib/architecture.test.ts src/lib/avatar.test.ts src/lib/catalog/filters.test.ts src/lib/catalog/list-source.test.ts src/lib/catalog/countries.test.ts src/lib/catalog/home-sections.test.ts src/lib/query/pagination.test.ts src/lib/query/suggested-collaborators.test.ts",
     "typecheck": "astro check",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "benchmark:pages": "tsx scripts/benchmark-pages.ts"
+    "db:up": "docker compose -f docker-compose.dev.yml run --rm migrate",
+    "demo:seed": "docker compose -p orbitarr-demo --env-file demo/demo.env -f docker-compose.dev.yml run --rm migrate && node --env-file=.env.demo --env-file=demo/demo.env --import tsx demo/seed.ts",
+    "demo:start": "astro build && node --env-file=.env.demo --env-file=demo/demo.env demo/start.mjs",
+    "db:down": "docker compose -f docker-compose.dev.yml down"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.15",
@@ -33,7 +35,6 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/node": "^26.2.0",
-    "drizzle-kit": "^0.31.10",
     "tsx": "^4.23.12"
   },
   "allowScripts": {

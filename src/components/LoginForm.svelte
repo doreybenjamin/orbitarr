@@ -29,7 +29,7 @@
 
 <form class="max-w-sm space-y-5" onsubmit={submit}>
 	<label class="block space-y-2">
-		<span class="text-sm text-orbit-muted">Household password</span>
+		<span class="text-sm text-orbitarr-muted">Household password</span>
 		<input
 			class="ui-input"
 			type="password"
@@ -40,7 +40,7 @@
 		/>
 	</label>
 	{#if error}
-		<p class="text-sm text-orbit-danger" role="alert">{error}</p>
+		<p class="text-sm text-orbitarr-danger" role="alert">{error}</p>
 	{/if}
 	<button class="ui-btn" type="submit" disabled={pending}>
 		{pending ? 'Signing in…' : 'Sign in'}

@@ -1,14 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { TmdbError } from '../tmdb/client';
-import { isTmdbNotFound, needsMediaDetails, needsMediaEnrichment, needsPoster } from './hydrate';
+import { isTmdbNotFound, needsMediaDetails, needsMediaEnrichment } from './hydrate';
 
 describe('media hydrate', () => {
-	it('needs a poster when Arr left the TMDb path empty', () => {
-		assert.equal(needsPoster({ posterPath: null }), true);
-		assert.equal(needsPoster({ posterPath: '/abc.jpg' }), false);
-	});
-
 	it('skips a second TMDb details fetch once lastSyncedAt is set', () => {
 		assert.equal(needsMediaDetails({ lastSyncedAt: null }), true);
 		assert.equal(needsMediaDetails({ lastSyncedAt: new Date('2026-08-15T00:00:00Z') }), false);

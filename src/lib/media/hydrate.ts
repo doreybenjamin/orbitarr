@@ -18,10 +18,6 @@ export function needsMediaDetails(item: Pick<MediaRow, 'lastSyncedAt'>): boolean
 	return !item.lastSyncedAt;
 }
 
-export function needsPoster(item: Pick<MediaRow, 'posterPath'>): boolean {
-	return !item.posterPath;
-}
-
 export function isTmdbNotFound(error: unknown): boolean {
 	return error instanceof TmdbError && error.status === 404;
 }
@@ -201,45 +197,6 @@ async function runPool<T>(
 		}
 	}
 	await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, () => worker()));
-}
-
-export async function hydrateMissingPosters<T extends { media: MediaRow }>(
-	rows: T[],
-	limit = LIST_POSTER_LIMIT,
-	budgetMs = LIST_POSTER_BUDGET_MS,
-): Promise<T[]> {
-	const targets = rows.filter((row) => needsPoster(row.media)).slice(0, limit);
-	if (targets.length === 0 || !await tmdb.isConfigured()) {
-		return rows;
-	}
-
-	const deadline = Date.now() + budgetMs;
-	await runPool(targets, LIST_POSTER_CONCURRENCY, deadline, async (row) => {
-		try {
-			await ensureMediaDetails(row.media);
-		} catch (error) {
-			if (isTmdbNotFound(error)) {
-				await markMediaUnavailable(row.media);
-				return;
-			}
-			logger.warn({ tmdbId: row.media.tmdbId, err: error }, 'list skipped TMDb poster hydrate');
-		}
-	});
-
-	const refreshed = await getDb()
-		.select()
-		.from(media)
-		.where(
-			inArray(
-				media.id,
-				targets.map((row) => row.media.id),
-			),
-		);
-	const byId = new Map(refreshed.map((item) => [item.id, item]));
-	return rows.map((row) => {
-		const next = byId.get(row.media.id);
-		return next ? { ...row, media: next } : row;
-	});
 }
 
 function needsOriginCountries(item: Pick<MediaRow, 'originCountries'>): boolean {

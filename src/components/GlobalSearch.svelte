@@ -278,7 +278,7 @@
 <div class={compact ? 'search-header' : 'space-y-6'} {@attach searchRoot}>
 	<div class={compact ? 'block' : 'block max-w-3xl space-y-4'}>
 		<label class="block">
-			<span class={compact ? 'sr-only' : 'text-sm text-orbit-muted'}>
+			<span class={compact ? 'sr-only' : 'text-sm text-orbitarr-muted'}>
 				Search for a person, a movie, or a series
 			</span>
 			<input
@@ -294,7 +294,7 @@
 			/>
 		</label>
 		{#if !compact}
-			<p class="text-sm text-orbit-muted">
+			<p class="text-sm text-orbitarr-muted">
 				TMDb search: translated titles, original names, and local scripts (中文, 한글…).
 			</p>
 			<div class="search-tabs" role="tablist" aria-label="Search type">
@@ -315,16 +315,16 @@
 	{#if compact && open}
 		<div class="search-dropdown">
 			{#if pending}
-				<p class="px-4 py-3 text-sm text-orbit-muted">Searching…</p>
+				<p class="px-4 py-3 text-sm text-orbitarr-muted">Searching…</p>
 			{/if}
 			{#if error}
-				<p class="px-4 py-3 text-sm text-orbit-danger" role="alert">{error}</p>
+				<p class="px-4 py-3 text-sm text-orbitarr-danger" role="alert">{error}</p>
 			{/if}
 			{#if prepareError}
-				<p class="px-4 py-3 text-sm text-orbit-danger" role="alert">{prepareError}</p>
+				<p class="px-4 py-3 text-sm text-orbitarr-danger" role="alert">{prepareError}</p>
 			{/if}
 			{#if !pending && compactHits.length === 0 && query.trim().length >= 2 && !error}
-				<p class="px-4 py-3 text-sm text-orbit-muted">No results</p>
+				<p class="px-4 py-3 text-sm text-orbitarr-muted">No results</p>
 			{/if}
 			{#each compactHits as hit (hitKey(hit))}
 				{#if hit.kind === 'talent'}
@@ -381,16 +381,16 @@
 		</div>
 	{:else if !compact}
 		{#if pending}
-			<p class="text-sm text-orbit-muted">Searching…</p>
+			<p class="text-sm text-orbitarr-muted">Searching…</p>
 		{/if}
 		{#if error}
-			<p class="text-sm text-orbit-danger" role="alert">{error}</p>
+			<p class="text-sm text-orbitarr-danger" role="alert">{error}</p>
 		{/if}
 		{#if prepareError}
-			<p class="text-sm text-orbit-danger" role="alert">{prepareError}</p>
+			<p class="text-sm text-orbitarr-danger" role="alert">{prepareError}</p>
 		{/if}
 		{#if results.length > 0}
-			<p class="text-sm text-orbit-muted">
+			<p class="text-sm text-orbitarr-muted">
 				{totalResults.toLocaleString('en')} result{totalResults === 1 ? '' : 's'}
 			</p>
 			<div class="poster-grid">
@@ -478,7 +478,7 @@
 				</button>
 			{/if}
 		{:else if query.trim().length >= 2 && !pending && !error}
-			<p class="text-sm text-orbit-muted">No results for “{query.trim()}”.</p>
+			<p class="text-sm text-orbitarr-muted">No results for “{query.trim()}”.</p>
 		{/if}
 	{/if}
 </div>

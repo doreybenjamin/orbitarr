@@ -65,9 +65,6 @@ export function createSonarrClient(baseUrl: string, apiKey: string) {
 			const query = tvdbId ? `?tvdbId=${tvdbId}` : '';
 			return arrFetch<SonarrSeries[]>(baseUrl, apiKey, `/api/v3/series${query}`);
 		},
-		getSeries(id: number) {
-			return arrFetch<SonarrSeries>(baseUrl, apiKey, `/api/v3/series/${id}`);
-		},
 		lookup(term: string) {
 			return arrFetch<SonarrSeries[]>(
 				baseUrl,
@@ -78,12 +75,6 @@ export function createSonarrClient(baseUrl: string, apiKey: string) {
 		addSeries(series: SonarrSeries) {
 			return arrFetch<SonarrSeries>(baseUrl, apiKey, '/api/v3/series', {
 				method: 'POST',
-				body: JSON.stringify(series),
-			});
-		},
-		updateSeries(id: number, series: SonarrSeries) {
-			return arrFetch<SonarrSeries>(baseUrl, apiKey, `/api/v3/series/${id}`, {
-				method: 'PUT',
 				body: JSON.stringify(series),
 			});
 		},

@@ -45,7 +45,7 @@
 
 <div class="space-y-4">
 	{#if !compact}
-		<p class="text-sm text-orbit-muted">
+		<p class="text-sm text-orbitarr-muted">
 			A background worker syncs on a schedule. Jobs are small and idempotent. Sync now uses the same runner. If automation is on, missing titles can be added to Radarr / Sonarr.
 		</p>
 	{/if}
@@ -53,13 +53,13 @@
 		{pending ? 'Syncing…' : 'Sync'}
 	</button>
 	{#if status}
-		<p class="text-sm text-orbit-ok">{status}</p>
+		<p class="text-sm text-orbitarr-ok">{status}</p>
 	{/if}
 	{#if error}
-		<p class="text-sm text-orbit-danger" role="alert">{error}</p>
+		<p class="text-sm text-orbitarr-danger" role="alert">{error}</p>
 	{/if}
 	{#if jobs.length > 0 && !compact}
-		<ul class="space-y-1 text-sm text-orbit-muted">
+		<ul class="space-y-1 text-sm text-orbitarr-muted">
 			{#each jobs as job (job.id)}
 				<li>
 					{job.jobType} · {job.status}

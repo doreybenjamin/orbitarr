@@ -8,9 +8,9 @@ type Sql = ReturnType<typeof postgres>;
 type Db = ReturnType<typeof drizzle<typeof schema>>;
 
 const globalForDb = globalThis as typeof globalThis & {
-	orbitSql?: Sql;
-	orbitDb?: Db;
-	orbitDbQueue?: Promise<void>;
+	orbitarrSql?: Sql;
+	orbitarrDb?: Db;
+	orbitarrDbQueue?: Promise<void>;
 };
 
 const STATEMENT_TIMEOUT_MS = 3_000;
@@ -75,10 +75,10 @@ export function resolvePoolMax(): number {
 
 function createSql(): Sql {
 	const baseUrl = requireDatabaseUrl();
-	// Startup options survive Supabase transaction pooler better than session SETs alone.
+	// Set the timeout as a startup option too, so it also holds behind a connection pooler.
 	const url = withStatementTimeout(baseUrl, STATEMENT_TIMEOUT_MS);
 	return postgres(url, {
-		// One connection per serverless instance avoids pooler exhaustion under load.
+		// Small pool by default; raise it with DB_POOL_MAX.
 		max: resolvePoolMax(),
 		prepare: false,
 		idle_timeout: 20,
@@ -110,20 +110,20 @@ function withStatementTimeout(databaseUrl: string, ms: number): string {
 }
 
 export function getDb(): Db {
-	if (!globalForDb.orbitDb || !globalForDb.orbitSql) {
-		globalForDb.orbitSql = createSql();
-		globalForDb.orbitDb = drizzle(globalForDb.orbitSql, { schema });
+	if (!globalForDb.orbitarrDb || !globalForDb.orbitarrSql) {
+		globalForDb.orbitarrSql = createSql();
+		globalForDb.orbitarrDb = drizzle(globalForDb.orbitarrSql, { schema });
 	}
-	return globalForDb.orbitDb;
+	return globalForDb.orbitarrDb;
 }
 
 async function acquireDatabaseSlot(operation: string): Promise<() => void> {
-	const predecessor = globalForDb.orbitDbQueue ?? Promise.resolve();
+	const predecessor = globalForDb.orbitarrDbQueue ?? Promise.resolve();
 	let release = () => {};
 	const gate = new Promise<void>((resolve) => {
 		release = resolve;
 	});
-	globalForDb.orbitDbQueue = predecessor.catch(() => {}).then(() => gate);
+	globalForDb.orbitarrDbQueue = predecessor.catch(() => {}).then(() => gate);
 
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	try {
@@ -199,10 +199,10 @@ export async function runDbOperation<T>(
 const hot = import.meta.hot;
 if (hot) {
 	hot.dispose(() => {
-		const sql = globalForDb.orbitSql;
-		globalForDb.orbitSql = undefined;
-		globalForDb.orbitDb = undefined;
-		globalForDb.orbitDbQueue = undefined;
+		const sql = globalForDb.orbitarrSql;
+		globalForDb.orbitarrSql = undefined;
+		globalForDb.orbitarrDb = undefined;
+		globalForDb.orbitarrDbQueue = undefined;
 		void sql?.end({ timeout: 2 });
 	});
 }

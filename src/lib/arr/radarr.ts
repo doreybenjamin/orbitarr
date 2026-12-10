@@ -63,9 +63,6 @@ export function createRadarrClient(baseUrl: string, apiKey: string) {
 			const query = tmdbId ? `?tmdbId=${tmdbId}` : '';
 			return arrFetch<RadarrMovie[]>(baseUrl, apiKey, `/api/v3/movie${query}`);
 		},
-		getMovie(id: number) {
-			return arrFetch<RadarrMovie>(baseUrl, apiKey, `/api/v3/movie/${id}`);
-		},
 		lookupByTmdbId(tmdbId: number) {
 			return arrFetch<RadarrMovie | RadarrMovie[]>(
 				baseUrl,
@@ -76,12 +73,6 @@ export function createRadarrClient(baseUrl: string, apiKey: string) {
 		addMovie(movie: RadarrMovie) {
 			return arrFetch<RadarrMovie>(baseUrl, apiKey, '/api/v3/movie', {
 				method: 'POST',
-				body: JSON.stringify(movie),
-			});
-		},
-		updateMovie(id: number, movie: RadarrMovie) {
-			return arrFetch<RadarrMovie>(baseUrl, apiKey, `/api/v3/movie/${id}`, {
-				method: 'PUT',
 				body: JSON.stringify(movie),
 			});
 		},

@@ -23,13 +23,13 @@ const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 		</div>
 		{
 			rows.length === 0 ? (
-				<p class="text-sm text-orbit-muted">Nothing recorded yet.</p>
+				<p class="text-sm text-orbitarr-muted">Nothing recorded yet.</p>
 			) : (
 				<ul class="activity-list">
 					{rows.map((event) => (
 						<li>
 							<p>{describeActivity(event.action, event.detail)}</p>
-							<p class="text-sm text-orbit-muted">{event.createdAt.toLocaleString('en')}</p>
+							<p class="text-sm text-orbitarr-muted">{event.createdAt.toLocaleString('en')}</p>
 						</li>
 					))}
 				</ul>

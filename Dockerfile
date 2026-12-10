@@ -17,13 +17,13 @@ RUN pnpm build
 #   worker         node_modules/.bin/tsx src/worker/index.ts
 #   migrate        sh docker/migrate.sh   (needs the PG* variables)
 FROM base AS app
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=4321 ORBITARR_DATA_DIR=/data MIGRATIONS_DIR=/app/supabase/migrations
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=4321 ORBITARR_DATA_DIR=/data MIGRATIONS_DIR=/app/db/migrations
 RUN apk add --no-cache postgresql-client
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY package.json tsconfig.json ./
 COPY src ./src
-COPY supabase/migrations ./supabase/migrations
+COPY db/migrations ./db/migrations
 COPY docker/migrate.sh ./docker/migrate.sh
 RUN mkdir /data && chown node:node /data
 USER node

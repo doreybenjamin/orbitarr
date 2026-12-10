@@ -26,7 +26,7 @@ try {
 	// Database execution is bounded by PostgreSQL statement_timeout in the shared DB client.
 	feed = await homeFeed();
 } catch (error) {
-	if (!(error instanceof Error && /DATABASE_URL|POSTGRES_URL/.test(error.message))) {
+	if (!(error instanceof Error && /DATABASE_URL/.test(error.message))) {
 		logger.error({ err: error }, 'home page failed');
 	}
 }
@@ -75,21 +75,21 @@ const healthIssues =
 
 		{
 			healthIssues && (
-				<div class="ui-panel space-y-2 text-sm text-orbit-muted">
+				<div class="ui-panel space-y-2 text-sm text-orbitarr-muted">
 					{feed.health.instances
 						.filter((row) => row.lastTestOk === false)
 						.map((row) => (
-							<p class="text-orbit-warn" role="status">
+							<p class="text-orbitarr-warn" role="status">
 								{row.name} unavailable
 								{row.lastTestError ? ` — ${row.lastTestError.slice(0, 120)}` : ''}
 							</p>
 						))}
 					{feed.health.failed.slice(0, 3).map((job) => (
-						<p class="text-orbit-danger">
+						<p class="text-orbitarr-danger">
 							{job.jobType} failed{job.error ? ` — ${job.error.slice(0, 120)}` : ''}
 						</p>
 					))}
-					<a class="text-orbit-muted hover:text-orbit-paper" href="/settings#sync">
+					<a class="text-orbitarr-muted hover:text-orbitarr-paper" href="/settings#sync">
 						Sync in settings
 					</a>
 				</div>
@@ -106,7 +106,7 @@ const healthIssues =
 					<div class="section-heading">
 						<SectionHeadingLink href="/upcoming" title="Upcoming from followed talent" />
 					</div>
-					<p class="text-sm text-orbit-muted">
+					<p class="text-sm text-orbitarr-muted">
 						No upcoming titles in the cache. Open a person to load their filmography.
 					</p>
 				</section>

@@ -77,7 +77,7 @@
 
 <div class="space-y-3">
 	<label class="block max-w-lg space-y-2">
-		<span class="text-sm text-orbit-muted">TMDB content language</span>
+		<span class="text-sm text-orbitarr-muted">TMDB content language</span>
 		<select
 			class="ui-select"
 			aria-label="TMDB content language"
@@ -91,8 +91,8 @@
 			{/each}
 		</select>
 	</label>
-	<p class="text-sm text-orbit-muted">{sourceNote}</p>
-	<p class="text-sm text-orbit-muted">
+	<p class="text-sm text-orbitarr-muted">{sourceNote}</p>
+	<p class="text-sm text-orbitarr-muted">
 		Titles and overviews already stored keep their old language until you refresh them. That refresh does
 		not remove follows, hidden titles, or Radarr/Sonarr links.
 	</p>
@@ -105,9 +105,9 @@
 		</button>
 	</div>
 	{#if status}
-		<p class="text-sm text-orbit-ok" role="status">{status}</p>
+		<p class="text-sm text-orbitarr-ok" role="status">{status}</p>
 	{/if}
 	{#if error}
-		<p class="text-sm text-orbit-danger" role="alert">{error}</p>
+		<p class="text-sm text-orbitarr-danger" role="alert">{error}</p>
 	{/if}
 </div>

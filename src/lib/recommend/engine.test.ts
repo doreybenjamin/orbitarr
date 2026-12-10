@@ -33,7 +33,7 @@ describe('calculateRecommendedProfile', () => {
 		const result = calculateRecommendedProfile(
 			[{ profileId: 'a', profileName: 'HD', count: 4 }],
 			[
-				{ tagId: 't1', label: 'orbit', count: 3 },
+				{ tagId: 't1', label: 'orbitarr', count: 3 },
 				{ tagId: 't2', label: 'rare', count: 1 },
 			],
 			4,

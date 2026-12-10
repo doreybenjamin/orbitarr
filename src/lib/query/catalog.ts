@@ -1,7 +1,7 @@
-import { and, count, desc, eq, ilike, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
+import { and, desc, eq, ilike, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
 import type { ArrFilter, CatalogSort } from '../catalog/filters';
 import { TALENT_FILMOGRAPHY_DEFAULT_SORT } from '../catalog/filters';
-import { getDb, runDbOperation } from '../db/client';
+import { runDbOperation } from '../db/client';
 import {
 	activityEvents,
 	arrInstances,
@@ -28,8 +28,8 @@ import {
 	massGuestAppearanceMediaIdsSql,
 	type SuggestedTalentCollaborator,
 } from './suggested-collaborators';
-import { isUpcomingTitle, collapseSharedPosterRows, mergeFollowedTalentCountsAfterCollapse, isMassGuestAppearanceTitle, excludeMassGuestAppearanceTitles, normalizeGenreList } from '../format';
-import { creditMatchesAutomation, mergeTalentCreditFields, type TalentRoleType } from '../talent/roles';
+import { collapseSharedPosterRows, mergeFollowedTalentCountsAfterCollapse, isMassGuestAppearanceTitle, excludeMassGuestAppearanceTitles, normalizeGenreList } from '../format';
+import { mergeTalentCreditFields, type TalentRoleType } from '../talent/roles';
 import {
 	ensureTrendingFresh,
 	parseTmdbIdList,
@@ -109,24 +109,6 @@ function followedTitleSql() {
 /** Exclude talk shows / award galas with too many followed talents on one title. */
 function massGuestAppearanceSql() {
 	return sql`${media.id} NOT IN ${massGuestAppearanceMediaIdsSql()}`;
-}
-
-export async function homeCounts() {
-	return runDbOperation('home.counts', async (db) => {
-		const [follows] = await db.select({ value: count() }).from(talentFollows);
-		const [present] = await db.select({ value: count() }).from(arrMedia).where(eq(arrMedia.hasFile, true));
-		const [prepared] = await db
-			.select({ value: count() })
-			.from(arrMedia)
-			.where(eq(arrMedia.hasFile, false));
-		return {
-			following: follows?.value ?? 0,
-			present: present?.value ?? 0,
-			prepared: prepared?.value ?? 0,
-			missing: 0,
-			upcoming: 0,
-		};
-	});
 }
 
 function filterActiveFailures<
@@ -359,19 +341,6 @@ export async function listFollowedTalent() {
 export type { SuggestedTalentCollaborator } from './suggested-collaborators';
 export { listSuggestedTalentCollaborators } from './suggested-collaborators';
 
-export async function followQuickAddByTmdbId() {
-	return runDbOperation('talent.followQuickAddPrefs', async (db) => {
-		const rows = await db
-			.select({
-				tmdbId: talents.tmdbId,
-				follow: talentFollows,
-			})
-			.from(talentFollows)
-			.innerJoin(talents, eq(talents.id, talentFollows.talentId));
-		return new Map(rows.map((row) => [row.tmdbId, row.follow]));
-	});
-}
-
 /** TMDb IDs of followed talents intersecting the provided list (title credits, search, etc.). */
 export async function followedTalentTmdbIds(tmdbIds: number[]): Promise<Set<number>> {
 	const unique = [...new Set(tmdbIds.filter((id) => Number.isInteger(id) && id > 0))];
@@ -396,29 +365,6 @@ export async function getTalentByTmdbId(tmdbId: number) {
 			return talent ?? null;
 		},
 		{ tmdbId },
-	);
-}
-
-export async function getFollowForTalent(talentId: string) {
-	return runDbOperation(
-		'talent.follow',
-		async (db) => {
-			const [follow] = await db
-				.select()
-				.from(talentFollows)
-				.where(eq(talentFollows.talentId, talentId))
-				.limit(1);
-			return follow ?? null;
-		},
-		{ talentId },
-	);
-}
-
-export async function listTalentRoles(talentId: string) {
-	return runDbOperation(
-		'talent.roles',
-		(db) => db.select().from(talentRoles).where(eq(talentRoles.talentId, talentId)),
-		{ talentId },
 	);
 }
 
@@ -777,51 +723,6 @@ export async function listTalentFilmography(
 	}, { talentId, page, mediaType: type ?? null, role: role ?? null, arr: arr ?? null, year: year ?? null, sort });
 }
 
-export async function listMissingFromFollows(limit: number): Promise<CatalogPoster[]> {
-	const db = getDb();
-	const rows = await db
-		.select({
-			media,
-			talentName: talents.name,
-			creditType: mediaCredits.creditType,
-			department: mediaCredits.department,
-			job: mediaCredits.job,
-			automationRoleTypes: talentFollows.automationRoleTypes,
-		})
-		.from(media)
-		.innerJoin(mediaCredits, eq(mediaCredits.mediaId, media.id))
-		.innerJoin(talentFollows, eq(talentFollows.talentId, mediaCredits.talentId))
-		.innerJoin(talents, eq(talents.id, talentFollows.talentId))
-		.leftJoin(arrMedia, eq(arrMedia.mediaId, media.id))
-		.leftJoin(hiddenMedia, eq(hiddenMedia.mediaId, media.id))
-		.where(and(isNull(arrMedia.id), isNull(hiddenMedia.mediaId)))
-		.orderBy(sql`coalesce(${media.releaseDate}, ${media.firstAirDate}) desc nulls last`, media.title)
-		.limit(Math.max(limit * 20, 200));
-
-	const unique = new Map<string, CatalogPoster>();
-	for (const row of rows) {
-		if (unique.has(row.media.id)) {
-			continue;
-		}
-		if (!creditMatchesAutomation(row.automationRoleTypes, row)) {
-			continue;
-		}
-		if (isUpcomingTitle(row.media)) {
-			continue;
-		}
-		unique.set(row.media.id, {
-			media: row.media,
-			hasFile: null,
-			arrStatus: null,
-			talentName: row.talentName,
-		});
-		if (unique.size >= limit) {
-			break;
-		}
-	}
-	return collapseSharedPosterRows([...unique.values()]);
-}
-
 export async function listUpcomingFromFollows(
 	limit = 0,
 	options: { hydrateCountries?: boolean; hydrateVotes?: boolean } = {},
@@ -984,32 +885,6 @@ export async function listUpcomingForTalent(
 		}
 		return hydrateMissingVoteAverages(collapseSharedPosterRows([...unique.values()]));
 	}, { talentId, limit });
-}
-
-
-export async function listRecentInArr(limit: number): Promise<CatalogPoster[]> {
-	const db = getDb();
-	const rows = await db
-		.select({
-			media,
-			hasFile: arrMedia.hasFile,
-			arrStatus: arrMedia.status,
-			profileName: arrQualityProfiles.name,
-			qualityName: arrMedia.qualityName,
-		})
-		.from(media)
-		.innerJoin(arrMedia, eq(arrMedia.mediaId, media.id))
-		.leftJoin(arrQualityProfiles, eq(arrQualityProfiles.id, arrMedia.qualityProfileId))
-		.orderBy(desc(arrMedia.updatedAt))
-		.limit(limit);
-
-	return rows.map((row) => ({
-		media: row.media,
-		hasFile: row.hasFile,
-		arrStatus: row.arrStatus,
-		profileName: row.profileName,
-		qualityName: row.qualityName,
-	}));
 }
 
 export async function listCatalog(

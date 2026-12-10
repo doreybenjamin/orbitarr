@@ -70,9 +70,9 @@
 		</button>
 	{/if}
 	{#if status}
-		<p class="text-sm text-orbit-ok">{status}</p>
+		<p class="text-sm text-orbitarr-ok">{status}</p>
 	{/if}
 	{#if error}
-		<p class="text-sm text-orbit-danger" role="alert">{error}</p>
+		<p class="text-sm text-orbitarr-danger" role="alert">{error}</p>
 	{/if}
 </div>

@@ -6,6 +6,18 @@ Orbitarr is a self-hosted app that follows actors, directors, and other crew fro
 
 Service keys (TMDB, Radarr, Sonarr) are entered in the Settings page and stored encrypted in the database. The environment is optional for them: a value defined there takes precedence over the one saved in the app.
 
+## Screenshots
+
+![Home: upcoming releases from the people you follow](docs/screenshots/home.png)
+
+![Movie page: metadata, cast, crew and the manual add to Radarr](docs/screenshots/title-detail.png)
+
+![Library: titles already in Radarr, with their quality profile](docs/screenshots/library.png)
+
+More: [talent page](docs/screenshots/talent-detail.png) · [activity](docs/screenshots/activity.png) · [settings](docs/screenshots/settings.png)
+
+Taken from the local [demo environment](#demo-data). Movie data and images come from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
+
 ## Features
 
 - Follow a person and sync their filmography, with per-role automation preferences.
@@ -102,23 +114,46 @@ Radarr and Sonarr URLs and API keys are set only in Settings. Using TMDB data re
 
 ## Development
 
-Requirements: Node.js `>=22.12.0` and pnpm.
+Requirements: Node.js `>=22.12.0`, pnpm, and Docker (for the local database).
 
 ```bash
 pnpm install
-cp .env.example .env     # fill it in
-# apply supabase/migrations/*.sql, in filename order, to your database
-pnpm dev                 # http://localhost:4321
+cp .env.example .env   # works as is
+pnpm db:up             # starts PostgreSQL and applies the migrations
+pnpm dev               # http://localhost:4321
+```
+
+On first visit, choose a password at `/setup`, then enter your TMDB key in Settings. To run the background sync, start `pnpm worker` in a second terminal.
+
+**Database schema.** There is a single source of truth: the SQL files in `db/migrations/`, applied in filename order. Drizzle is only the query layer (`src/lib/db/schema.ts`); it does not generate or run migrations. To change the schema, add a new additive `.sql` file there, mirror it in `schema.ts`, and run `pnpm db:up` again: only files not yet applied are run.
+
+**Without Docker**, point `DATABASE_URL` at your own PostgreSQL and apply the files once with `psql`:
+
+```bash
+PGHOST=127.0.0.1 PGUSER=orbitarr PGDATABASE=orbitarr MIGRATIONS_DIR=db/migrations sh docker/migrate.sh
 ```
 
 | Command | What it does |
 | --- | --- |
 | `pnpm dev` | Dev server reading `.env` |
+| `pnpm db:up` / `pnpm db:down` | Start and migrate / stop the local database |
+| `pnpm worker` | Background sync loop |
 | `pnpm build` | Production build (Node server) |
 | `pnpm test` / `pnpm typecheck` | Unit tests / type check |
-| `pnpm worker` | Background sync loop |
 
-`supabase/migrations/` is the canonical schema history. Apply new migrations to the database before deploying code that needs them.
+### Demo data
+
+A separate demo with its own database (port 5434), data directory (`.data/demo`) and a read-only Radarr/Sonarr mock. It does not touch your development database. It needs Docker and a TMDB read access token in `.env.demo`:
+
+```bash
+echo "TMDB_ACCESS_TOKEN=your-token" > .env.demo
+pnpm demo:seed    # follows six people, builds a sample library and history
+pnpm demo:start   # http://localhost:4400, password in demo/demo.env
+```
+
+With the demo running, `node --env-file=demo/demo.env demo/capture.mjs` retakes the screenshots (Chrome or Edge required).
+
+To reset it: `docker compose -p orbitarr-demo -f docker-compose.dev.yml down -v`, then seed again.
 
 ## Security
 

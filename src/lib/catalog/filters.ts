@@ -305,40 +305,6 @@ export function listCatalogTalents(rows: CatalogPoster[]): Array<{ tmdbId: numbe
 		.sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }
 
-export const FILTER_TAB_THRESHOLD = 8;
-
-export function preferFilterSelect(optionCount: number): boolean {
-	return optionCount > FILTER_TAB_THRESHOLD;
-}
-
-export type CatalogFilterField = 'type' | 'talent' | 'arr' | 'year' | 'country' | 'sort';
-
-export function catalogFilterFormEntries(
-	filters: CatalogListFilters,
-	omit: Partial<Record<CatalogFilterField, true>> = {},
-): Array<{ name: string; value: string }> {
-	const entries: Array<{ name: string; value: string }> = [];
-	if (!omit.type && filters.type !== 'all') {
-		entries.push({ name: 'type', value: filters.type });
-	}
-	if (!omit.talent && filters.talentTmdbId != null) {
-		entries.push({ name: 'talent', value: String(filters.talentTmdbId) });
-	}
-	if (!omit.arr && filters.arr !== 'all') {
-		entries.push({ name: 'arr', value: filters.arr });
-	}
-	if (!omit.year && filters.year != null) {
-		entries.push({ name: 'year', value: String(filters.year) });
-	}
-	if (!omit.country && filters.country != null) {
-		entries.push({ name: 'country', value: filters.country });
-	}
-	if (!omit.sort && filters.sort !== 'release-asc') {
-		entries.push({ name: 'sort', value: filters.sort });
-	}
-	return entries;
-}
-
 export function catalogFilterSearchQuery(
 	filters: CatalogListFilters,
 	extra: Record<string, string> = {},
@@ -402,17 +368,6 @@ export function catalogFilterHref(
 	}
 	const query = params.toString();
 	return query ? `${basePath}?${query}` : basePath;
-}
-
-export function arrFilterClass(filter: ArrFilter): string {
-	switch (filter) {
-		case 'in-arr':
-			return 'filter-tab-arr-in';
-		case 'missing':
-			return 'filter-tab-arr-missing';
-		default:
-			return 'filter-tab-type-all';
-	}
 }
 
 export function countActiveCatalogFilters(

@@ -26,16 +26,16 @@
 
 @theme {
 	--font-sans: Figtree, ui-sans-serif, system-ui, sans-serif;
-	--color-orbit-ink: #0a0b0c;
-	--color-orbit-paper: #f2f4f5;
-	--color-orbit-muted: #8b9398;
-	--color-orbit-accent: #3ecfc0;
-	--color-orbit-glow: #f4b183;
-	--color-orbit-panel: #14181c;
-	--color-orbit-line: #1e262c;
-	--color-orbit-warn: #e2c48a;
-	--color-orbit-ok: #8fd4b2;
-	--color-orbit-danger: #e8a0a0;
+	--color-orbitarr-ink: #0a0b0c;
+	--color-orbitarr-paper: #f2f4f5;
+	--color-orbitarr-muted: #8b9398;
+	--color-orbitarr-accent: #3ecfc0;
+	--color-orbitarr-glow: #f4b183;
+	--color-orbitarr-panel: #14181c;
+	--color-orbitarr-line: #1e262c;
+	--color-orbitarr-warn: #e2c48a;
+	--color-orbitarr-ok: #8fd4b2;
+	--color-orbitarr-danger: #e8a0a0;
 	--poster-cover-width: 8.25rem;
 	--poster-cover-width-home: 8.75rem;
 	--poster-home-caption-height: 3.1rem;
@@ -46,8 +46,8 @@
 }
 
 html {
-	background-color: var(--color-orbit-ink);
-	color: var(--color-orbit-paper);
+	background-color: var(--color-orbitarr-ink);
+	color: var(--color-orbitarr-paper);
 	color-scheme: dark;
 }
 
@@ -55,8 +55,8 @@ body {
 	margin: 0;
 	min-height: 100vh;
 	font-family: var(--font-sans);
-	color: var(--color-orbit-paper);
-	background: var(--color-orbit-ink);
+	color: var(--color-orbitarr-paper);
+	background: var(--color-orbitarr-ink);
 }
 
 button,
@@ -67,7 +67,7 @@ textarea {
 }
 
 :where(a, button, summary, [role='button'], [tabindex]):focus-visible {
-	outline: 2px solid var(--color-orbit-accent);
+	outline: 2px solid var(--color-orbitarr-accent);
 	outline-offset: 2px;
 }
 
@@ -118,7 +118,7 @@ textarea {
 	font-size: 1.05rem;
 	font-weight: 600;
 	letter-spacing: -0.03em;
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 	text-decoration: none;
 }
 
@@ -135,7 +135,7 @@ textarea {
 	gap: 0.55rem;
 	border-radius: 0.75rem;
 	padding: 0.5rem 0.55rem;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 	text-decoration: none;
 	font-size: 0.86rem;
 }
@@ -147,13 +147,13 @@ textarea {
 
 .sidebar-link:hover,
 .sidebar-footer button:hover {
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 	background: rgba(255, 255, 255, 0.04);
 }
 
 .sidebar-link.is-active,
 .sidebar-link[aria-current="page"] {
-	color: var(--color-orbit-accent);
+	color: var(--color-orbitarr-accent);
 	background: rgba(62, 207, 192, 0.1);
 }
 
@@ -164,7 +164,7 @@ textarea {
 .sidebar-subnav a {
 	border-radius: 0.6rem;
 	padding: 0.35rem 0.6rem;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 	text-decoration: none;
 	font-size: 0.8rem;
 }
@@ -172,7 +172,7 @@ textarea {
 .sidebar-subnav a:hover,
 .sidebar-subnav a.is-active,
 .sidebar-subnav a[aria-current="page"] {
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 }
 
 .sidebar-spacer {
@@ -194,7 +194,7 @@ textarea {
 	border-radius: 0.75rem;
 	background: transparent;
 	padding: 0.5rem 0.55rem;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 	font-size: 0.86rem;
 	cursor: pointer;
 }
@@ -207,8 +207,8 @@ textarea {
 	width: 2.4rem;
 	height: 2.4rem;
 	border-radius: 0.8rem;
-	background: var(--color-orbit-panel);
-	color: var(--color-orbit-paper);
+	background: var(--color-orbitarr-panel);
+	color: var(--color-orbitarr-paper);
 	cursor: pointer;
 }
 
@@ -226,7 +226,7 @@ textarea {
 	min-width: 0;
 	padding: 0.35rem 0.2rem;
 	border-radius: 0.75rem;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 	text-decoration: none;
 	font-size: 0.62rem;
 	font-weight: 600;
@@ -242,7 +242,7 @@ textarea {
 
 .mobile-nav-item.is-active,
 .mobile-nav-item[aria-current="page"] {
-	color: var(--color-orbit-accent);
+	color: var(--color-orbitarr-accent);
 	background: rgba(62, 207, 192, 0.1);
 }
 
@@ -253,7 +253,7 @@ textarea {
 	font-weight: 700;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: var(--color-orbit-glow);
+	color: var(--color-orbitarr-glow);
 }
 
 .nav-close {
@@ -445,7 +445,7 @@ textarea {
 		background: rgb(20 24 28 / 0.72);
 		box-shadow: none;
 		backdrop-filter: none;
-		color: color-mix(in srgb, var(--color-orbit-paper) 72%, transparent);
+		color: color-mix(in srgb, var(--color-orbitarr-paper) 72%, transparent);
 	}
 
 	.poster-talent-group {
@@ -509,12 +509,6 @@ textarea {
 		font-size: 0.52rem;
 	}
 
-	.quick-add-btn {
-		min-height: 2.75rem;
-		padding: 0.35rem 0.7rem;
-		font-size: 0.7rem;
-	}
-
 	.people-carousel-btn {
 		height: 2.75rem;
 		width: 2.75rem;
@@ -523,7 +517,6 @@ textarea {
 
 	.poster-card,
 	.person-card,
-	.poster-with-action .quick-add-btn,
 	.ui-btn {
 		touch-action: manipulation;
 	}
@@ -575,7 +568,7 @@ textarea {
 	}
 
 	.nav-toggle:checked ~ .mobile-bottom-nav .mobile-nav-more {
-		color: var(--color-orbit-accent);
+		color: var(--color-orbitarr-accent);
 		background: rgba(62, 207, 192, 0.1);
 	}
 
@@ -625,7 +618,7 @@ textarea {
 .page-lead {
 	margin: 0.45rem 0 0;
 	max-width: 38rem;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 	font-size: 0.92rem;
 	line-height: 1.5;
 }
@@ -636,7 +629,7 @@ textarea {
 	font-weight: 600;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: var(--color-orbit-glow);
+	color: var(--color-orbitarr-glow);
 }
 
 .section-heading {
@@ -655,13 +648,13 @@ textarea {
 }
 
 .section-heading a {
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 	font-size: 0.82rem;
 	text-decoration: none;
 }
 
 .section-heading a:hover {
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 }
 
 .section-heading-link {
@@ -677,11 +670,11 @@ textarea {
 }
 
 .section-heading-link:hover {
-	color: var(--color-orbit-glow);
+	color: var(--color-orbitarr-glow);
 }
 
 .section-heading-chevron {
-	color: var(--color-orbit-glow);
+	color: var(--color-orbitarr-glow);
 	font-size: 0.95rem;
 	line-height: 1;
 }
@@ -690,19 +683,19 @@ textarea {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.5rem 1.25rem;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 	font-size: 0.85rem;
 }
 
 .stat-row strong {
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 	font-weight: 600;
 }
 
 .ui-panel {
-	border: 1px solid var(--color-orbit-line);
+	border: 1px solid var(--color-orbitarr-line);
 	border-radius: 1.35rem;
-	background: var(--color-orbit-panel);
+	background: var(--color-orbitarr-panel);
 	padding: 1.1rem 1.15rem;
 }
 
@@ -721,19 +714,19 @@ textarea {
 }
 
 .ui-btn {
-	background: var(--color-orbit-accent);
-	color: var(--color-orbit-ink);
+	background: var(--color-orbitarr-accent);
+	color: var(--color-orbitarr-ink);
 }
 
 .ui-btn-ghost {
-	background: var(--color-orbit-panel);
-	color: var(--color-orbit-paper);
+	background: var(--color-orbitarr-panel);
+	color: var(--color-orbitarr-paper);
 }
 
 .ui-btn-line {
 	background: transparent;
 	box-shadow: inset 0 0 0 1px rgba(242, 244, 245, 0.12);
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 }
 
 .ui-btn:disabled,
@@ -747,8 +740,8 @@ textarea {
 .ui-select {
 	width: 100%;
 	border: 0;
-	background: var(--color-orbit-panel);
-	color: var(--color-orbit-paper);
+	background: var(--color-orbitarr-panel);
+	color: var(--color-orbitarr-paper);
 	outline: none;
 }
 
@@ -764,7 +757,7 @@ textarea {
 
 .ui-input:focus,
 .ui-select:focus {
-	box-shadow: 0 0 0 1px var(--color-orbit-accent);
+	box-shadow: 0 0 0 1px var(--color-orbitarr-accent);
 }
 
 .search-header .ui-input {
@@ -779,10 +772,10 @@ textarea {
 
 .filter-tabs a {
 	border-radius: 999px;
-	background: var(--color-orbit-panel);
+	background: var(--color-orbitarr-panel);
 	padding: 0.4rem 0.9rem;
 	font-size: 0.8rem;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 	text-decoration: none;
 	border: 1px solid transparent;
 	transition:
@@ -794,49 +787,49 @@ textarea {
 .filter-tabs a.filter-tab-type-all.is-active {
 	background: rgba(62, 207, 192, 0.16);
 	border-color: rgba(62, 207, 192, 0.35);
-	color: var(--color-orbit-accent);
+	color: var(--color-orbitarr-accent);
 }
 
 .filter-tabs a.filter-tab-type-movie.is-active {
 	background: rgba(244, 177, 131, 0.18);
 	border-color: rgba(244, 177, 131, 0.42);
-	color: var(--color-orbit-glow);
+	color: var(--color-orbitarr-glow);
 }
 
 .filter-tabs a.filter-tab-type-series.is-active {
 	background: rgba(143, 212, 178, 0.16);
 	border-color: rgba(143, 212, 178, 0.38);
-	color: var(--color-orbit-ok);
+	color: var(--color-orbitarr-ok);
 }
 
 .filter-tabs a.filter-tab-type-hidden.is-active {
 	background: rgba(232, 160, 160, 0.14);
 	border-color: rgba(232, 160, 160, 0.35);
-	color: var(--color-orbit-danger);
+	color: var(--color-orbitarr-danger);
 }
 
 .filter-tabs a.filter-tab-role-actor.is-active {
 	background: rgba(62, 207, 192, 0.16);
 	border-color: rgba(62, 207, 192, 0.35);
-	color: var(--color-orbit-accent);
+	color: var(--color-orbitarr-accent);
 }
 
 .filter-tabs a.filter-tab-role-director.is-active {
 	background: rgba(244, 177, 131, 0.18);
 	border-color: rgba(244, 177, 131, 0.42);
-	color: var(--color-orbit-glow);
+	color: var(--color-orbitarr-glow);
 }
 
 .filter-tabs a.filter-tab-role-writer.is-active {
 	background: rgba(226, 196, 138, 0.16);
 	border-color: rgba(226, 196, 138, 0.38);
-	color: var(--color-orbit-warn);
+	color: var(--color-orbitarr-warn);
 }
 
 .filter-tabs a.filter-tab-role-producer.is-active {
 	background: rgba(143, 212, 178, 0.16);
 	border-color: rgba(143, 212, 178, 0.38);
-	color: var(--color-orbit-ok);
+	color: var(--color-orbitarr-ok);
 }
 
 .filter-tabs a.filter-tab-role-cinematographer.is-active {
@@ -866,32 +859,32 @@ textarea {
 .filter-tabs a.filter-tab-role-crew.is-active {
 	background: rgba(139, 147, 152, 0.18);
 	border-color: rgba(139, 147, 152, 0.35);
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 }
 
 .filter-tabs a.filter-tab-arr-present.is-active {
 	background: rgba(143, 212, 178, 0.16);
 	border-color: rgba(143, 212, 178, 0.38);
-	color: var(--color-orbit-ok);
+	color: var(--color-orbitarr-ok);
 }
 
 .filter-tabs a.filter-tab-arr-prepared.is-active {
 	background: rgba(244, 177, 131, 0.18);
 	border-color: rgba(244, 177, 131, 0.42);
-	color: var(--color-orbit-glow);
+	color: var(--color-orbitarr-glow);
 }
 
 .filter-tabs a.filter-tab-arr-missing.is-active,
 .filter-tabs a.filter-tab-arr-out.is-active {
 	background: rgba(139, 147, 152, 0.18);
 	border-color: rgba(139, 147, 152, 0.35);
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 }
 
 .filter-tabs a.filter-tab-arr-in.is-active {
 	background: rgba(62, 207, 192, 0.16);
 	border-color: rgba(62, 207, 192, 0.35);
-	color: var(--color-orbit-accent);
+	color: var(--color-orbitarr-accent);
 }
 
 .filter-tabs a.filter-tab-talent.is-active,
@@ -899,13 +892,13 @@ textarea {
 .filter-tabs a.filter-tab-sort.is-active {
 	background: rgba(62, 207, 192, 0.12);
 	border-color: rgba(62, 207, 192, 0.28);
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 }
 
 .filter-tabs a.is-active:not([class*='filter-tab-']) {
 	background: rgba(62, 207, 192, 0.16);
 	border-color: rgba(62, 207, 192, 0.35);
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 }
 
 .catalog-filter-form {
@@ -962,7 +955,7 @@ textarea {
 .catalog-filter-summary-title {
 	font-size: 0.82rem;
 	font-weight: 700;
-	color: var(--color-orbit-accent);
+	color: var(--color-orbitarr-accent);
 }
 
 .catalog-filter-summary-hint {
@@ -970,7 +963,7 @@ textarea {
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	font-size: 0.72rem;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 }
 
 .catalog-filter-summary-actions {
@@ -983,8 +976,8 @@ textarea {
 .catalog-filter-chevron {
 	width: 0.55rem;
 	height: 0.55rem;
-	border-right: 2px solid var(--color-orbit-accent);
-	border-bottom: 2px solid var(--color-orbit-accent);
+	border-right: 2px solid var(--color-orbitarr-accent);
+	border-bottom: 2px solid var(--color-orbitarr-accent);
 	transform: rotate(45deg);
 	transition: transform 140ms ease;
 }
@@ -996,7 +989,7 @@ textarea {
 .catalog-filter-badge {
 	border-radius: 999px;
 	background: rgba(62, 207, 192, 0.16);
-	color: var(--color-orbit-accent);
+	color: var(--color-orbitarr-accent);
 	padding: 0.1rem 0.45rem;
 	font-size: 0.72rem;
 	font-weight: 700;
@@ -1004,12 +997,12 @@ textarea {
 
 .catalog-filter-reset {
 	font-size: 0.75rem;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 	text-decoration: none;
 }
 
 .catalog-filter-reset:hover {
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 }
 
 @media (min-width: 640px) {
@@ -1117,7 +1110,7 @@ textarea {
 .catalog-filter-label {
 	font-size: 0.68rem;
 	font-weight: 600;
-	color: color-mix(in srgb, var(--color-orbit-paper) 72%, var(--color-orbit-muted));
+	color: color-mix(in srgb, var(--color-orbitarr-paper) 72%, var(--color-orbitarr-muted));
 }
 
 .catalog-filter-form .ui-input,
@@ -1194,7 +1187,7 @@ textarea {
 	border-radius: 0.55rem;
 	background: transparent;
 	padding: 0.45rem 0.55rem;
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 	font-size: 0.8rem;
 	line-height: 1.25;
 	text-align: left;
@@ -1206,13 +1199,13 @@ textarea {
 }
 
 .catalog-talent-picker-item.is-active {
-	color: var(--color-orbit-accent);
+	color: var(--color-orbitarr-accent);
 	background: rgba(62, 207, 192, 0.12);
 }
 
 .catalog-talent-picker-empty {
 	padding: 0.45rem 0.55rem;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 	font-size: 0.78rem;
 }
 
@@ -1260,7 +1253,7 @@ textarea {
 	border-radius: 0.55rem;
 	background: transparent;
 	padding: 0.45rem 0.55rem;
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 	font-size: 0.8rem;
 	line-height: 1.25;
 	text-align: left;
@@ -1284,7 +1277,7 @@ textarea {
 	border-radius: 0.2rem;
 	font-size: 0.65rem;
 	line-height: 1;
-	color: var(--color-orbit-accent);
+	color: var(--color-orbitarr-accent);
 }
 
 .catalog-genre-picker-item:hover {
@@ -1292,7 +1285,7 @@ textarea {
 }
 
 .catalog-genre-picker-item.is-active {
-	color: var(--color-orbit-accent);
+	color: var(--color-orbitarr-accent);
 	background: rgba(62, 207, 192, 0.12);
 }
 
@@ -1562,7 +1555,7 @@ textarea {
 	border-radius: 999px;
 	background: rgb(14 17 20 / 0.9);
 	box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 	font-size: 0.62rem;
 	font-weight: 650;
 	line-height: 1;
@@ -1576,7 +1569,7 @@ textarea {
 	width: 2rem;
 	height: 2rem;
 	overflow: hidden;
-	border: 2px solid var(--color-orbit-ink);
+	border: 2px solid var(--color-orbitarr-ink);
 	border-radius: 999px;
 	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
@@ -1636,7 +1629,7 @@ textarea {
 	position: absolute;
 	inset: 0;
 	border-radius: inherit;
-	box-shadow: inset 0 0 0 2px var(--color-orbit-accent);
+	box-shadow: inset 0 0 0 2px var(--color-orbitarr-accent);
 	pointer-events: none;
 	z-index: 1;
 }
@@ -1652,7 +1645,7 @@ textarea {
 	font-weight: 600;
 	line-height: 1;
 	letter-spacing: 0.03em;
-	color: color-mix(in srgb, var(--color-orbit-paper) 78%, transparent);
+	color: color-mix(in srgb, var(--color-orbitarr-paper) 78%, transparent);
 }
 
 .people-carousel .people-grid .poster-title {
@@ -1687,21 +1680,21 @@ section:has(.people-carousel) astro-island {
 	margin-top: calc(3rem - 1.05rem);
 	align-items: center;
 	justify-content: center;
-	border: 1px solid color-mix(in srgb, var(--color-orbit-glow) 65%, transparent);
+	border: 1px solid color-mix(in srgb, var(--color-orbitarr-glow) 65%, transparent);
 	border-radius: 9999px;
-	background: color-mix(in srgb, var(--color-orbit-glow) 18%, var(--color-orbit-panel));
-	color: var(--color-orbit-paper);
+	background: color-mix(in srgb, var(--color-orbitarr-glow) 18%, var(--color-orbitarr-panel));
+	color: var(--color-orbitarr-paper);
 	font-size: 1.35rem;
 	font-weight: 600;
 	line-height: 1;
 	cursor: pointer;
-	box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-orbit-paper) 8%, transparent);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-orbitarr-paper) 8%, transparent);
 }
 
 .people-carousel-btn:not(:disabled):hover {
-	border-color: var(--color-orbit-glow);
-	background: color-mix(in srgb, var(--color-orbit-glow) 22%, var(--color-orbit-panel));
-	color: var(--color-orbit-glow);
+	border-color: var(--color-orbitarr-glow);
+	background: color-mix(in srgb, var(--color-orbitarr-glow) 22%, var(--color-orbitarr-panel));
+	color: var(--color-orbitarr-glow);
 }
 
 .people-carousel-btn:disabled {
@@ -1721,23 +1714,23 @@ section:has(.people-carousel) astro-island {
 }
 
 .title-credit-link {
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 	text-decoration: none;
 	transition: color 0.15s ease;
 }
 
 .title-credit-link.is-followed {
-	color: var(--color-orbit-accent);
+	color: var(--color-orbitarr-accent);
 }
 
 .title-credit-link:hover {
-	color: var(--color-orbit-accent);
+	color: var(--color-orbitarr-accent);
 	text-decoration: underline;
 	text-underline-offset: 0.15em;
 }
 
 .title-credit-link.is-followed:hover {
-	color: color-mix(in srgb, var(--color-orbit-accent) 82%, var(--color-orbit-paper));
+	color: color-mix(in srgb, var(--color-orbitarr-accent) 82%, var(--color-orbitarr-paper));
 }
 
 .media-status-bar {
@@ -1759,15 +1752,15 @@ section:has(.people-carousel) astro-island {
 }
 
 .media-status-badge.is-arr {
-	border: 1px solid color-mix(in srgb, var(--color-orbit-glow) 55%, transparent);
-	background: color-mix(in srgb, var(--color-orbit-glow) 24%, var(--color-orbit-panel));
-	color: var(--color-orbit-paper);
+	border: 1px solid color-mix(in srgb, var(--color-orbitarr-glow) 55%, transparent);
+	background: color-mix(in srgb, var(--color-orbitarr-glow) 24%, var(--color-orbitarr-panel));
+	color: var(--color-orbitarr-paper);
 }
 
 .media-status-badge.is-tag {
-	border: 1px solid color-mix(in srgb, var(--color-orbit-muted) 50%, transparent);
-	background: color-mix(in srgb, var(--color-orbit-muted) 18%, var(--color-orbit-panel));
-	color: var(--color-orbit-paper);
+	border: 1px solid color-mix(in srgb, var(--color-orbitarr-muted) 50%, transparent);
+	background: color-mix(in srgb, var(--color-orbitarr-muted) 18%, var(--color-orbitarr-panel));
+	color: var(--color-orbitarr-paper);
 }
 
 .media-row {
@@ -1786,7 +1779,7 @@ section:has(.people-carousel) astro-island {
 
 .media-row::-webkit-scrollbar-thumb {
 	border-radius: 9999px;
-	background: color-mix(in srgb, var(--color-orbit-glow) 35%, transparent);
+	background: color-mix(in srgb, var(--color-orbitarr-glow) 35%, transparent);
 }
 
 .media-row > .poster-card,
@@ -1856,8 +1849,8 @@ section:has(.people-carousel) astro-island {
 	overflow: hidden;
 	aspect-ratio: 2 / 3;
 	border-radius: 1.15rem;
-	background: var(--color-orbit-panel);
-	box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-orbit-glow) 12%, transparent);
+	background: var(--color-orbitarr-panel);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-orbitarr-glow) 12%, transparent);
 }
 
 .person-card .poster-art {
@@ -1889,7 +1882,7 @@ section:has(.people-carousel) astro-island {
 	font-weight: 600;
 	line-height: 1;
 	letter-spacing: 0.03em;
-	color: color-mix(in srgb, var(--color-orbit-paper) 78%, transparent);
+	color: color-mix(in srgb, var(--color-orbitarr-paper) 78%, transparent);
 }
 
 .poster-talent-fallback .person-avatar-initials {
@@ -1933,7 +1926,7 @@ section:has(.people-carousel) astro-island {
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	font-size: 0.72rem;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 }
 
 .poster-meta-row {
@@ -1977,23 +1970,23 @@ section:has(.people-carousel) astro-island {
 	top: 0.5rem;
 	left: 0.5rem;
 	border-radius: 999px;
-	background: var(--color-orbit-accent);
+	background: var(--color-orbitarr-accent);
 	padding: 0.15rem 0.45rem;
 	font-size: 0.62rem;
 	font-weight: 600;
 	letter-spacing: 0.02em;
-	color: var(--color-orbit-ink);
+	color: var(--color-orbitarr-ink);
 }
 
 .poster-badge.is-upcoming {
 	background: rgba(10, 11, 12, 0.72);
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 }
 
 .poster-badge.is-hidden,
 .poster-badge.is-missing {
 	background: rgba(10, 11, 12, 0.72);
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 }
 
 .poster-rating {
@@ -2009,7 +2002,7 @@ section:has(.people-carousel) astro-island {
 	font-weight: 600;
 	line-height: 1.2;
 	letter-spacing: 0.01em;
-	color: color-mix(in srgb, var(--color-orbit-paper) 88%, transparent);
+	color: color-mix(in srgb, var(--color-orbitarr-paper) 88%, transparent);
 	box-shadow: 0 2px 8px rgb(0 0 0 / 0.28);
 	backdrop-filter: blur(6px);
 }
@@ -2018,8 +2011,7 @@ section:has(.people-carousel) astro-island {
 	position: relative;
 }
 
-.poster-with-action .hide-title-btn,
-.poster-with-action .quick-add {
+.poster-with-action .hide-title-btn {
 	position: absolute;
 	z-index: 2;
 	opacity: 0;
@@ -2027,15 +2019,12 @@ section:has(.people-carousel) astro-island {
 }
 
 .poster-with-action:hover .hide-title-btn,
-.poster-with-action:hover .quick-add,
-.poster-with-action:focus-within .hide-title-btn,
-.poster-with-action:focus-within .quick-add {
+.poster-with-action:focus-within .hide-title-btn {
 	opacity: 1;
 }
 
 @media (hover: none) {
-	.poster-with-action .hide-title-btn,
-	.poster-with-action .quick-add {
+	.poster-with-action .hide-title-btn {
 		opacity: 1;
 	}
 }
@@ -2051,7 +2040,7 @@ section:has(.people-carousel) astro-island {
 	background: rgba(10, 11, 12, 0.78);
 	padding: 0.2rem 0.55rem;
 	font-size: 0.65rem;
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 	cursor: pointer;
 }
 
@@ -2064,37 +2053,7 @@ section:has(.people-carousel) astro-island {
 	max-width: var(--poster-cover-width);
 	margin: 0;
 	font-size: 0.62rem;
-	color: var(--color-orbit-danger);
-}
-
-.quick-add {
-	top: 0.45rem;
-	right: 0.45rem;
-	left: auto;
-	max-width: calc(100% - 1rem);
-}
-
-.quick-add-btn {
-	border: 0;
-	border-radius: 999px;
-	background: var(--color-orbit-accent);
-	padding: 0.22rem 0.55rem;
-	font-size: 0.65rem;
-	font-weight: 600;
-	color: var(--color-orbit-ink);
-	cursor: pointer;
-}
-
-.quick-add-btn:disabled {
-	opacity: 0.7;
-	cursor: default;
-}
-
-.quick-add-error {
-	margin: 0.3rem 0 0;
-	font-size: 0.65rem;
-	line-height: 1.3;
-	color: var(--color-orbit-danger);
+	color: var(--color-orbitarr-danger);
 }
 
 .talent-header {
@@ -2109,7 +2068,7 @@ section:has(.people-carousel) astro-island {
 	height: 7.5rem;
 	flex-shrink: 0;
 	border-radius: 9999px;
-	background: var(--color-orbit-panel);
+	background: var(--color-orbitarr-panel);
 	object-fit: cover;
 }
 
@@ -2131,7 +2090,7 @@ section:has(.people-carousel) astro-island {
 
 .hero-poster {
 	border-radius: 1.35rem;
-	background: var(--color-orbit-panel);
+	background: var(--color-orbitarr-panel);
 	object-fit: cover;
 }
 
@@ -2140,7 +2099,7 @@ section:has(.people-carousel) astro-island {
 	overflow: hidden;
 	border-radius: 1.6rem;
 	background: #101417;
-	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-orbit-accent) 18%, transparent);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-orbitarr-accent) 18%, transparent);
 }
 
 .hero::before {
@@ -2150,9 +2109,9 @@ section:has(.people-carousel) astro-island {
 	z-index: 1;
 	background: linear-gradient(
 		135deg,
-		color-mix(in srgb, var(--color-orbit-ink) 96%, transparent) 0%,
-		color-mix(in srgb, var(--color-orbit-panel) 94%, transparent) 50%,
-		color-mix(in srgb, var(--color-orbit-ink) 93%, transparent) 100%
+		color-mix(in srgb, var(--color-orbitarr-ink) 96%, transparent) 0%,
+		color-mix(in srgb, var(--color-orbitarr-panel) 94%, transparent) 50%,
+		color-mix(in srgb, var(--color-orbitarr-ink) 93%, transparent) 100%
 	);
 	pointer-events: none;
 }
@@ -2179,7 +2138,7 @@ section:has(.people-carousel) astro-island {
 }
 
 .hero dt {
-	color: color-mix(in srgb, var(--color-orbit-paper) 58%, var(--color-orbit-muted));
+	color: color-mix(in srgb, var(--color-orbitarr-paper) 58%, var(--color-orbitarr-muted));
 }
 
 .hero-copy {
@@ -2201,7 +2160,7 @@ section:has(.people-carousel) astro-island {
 	margin: 0 0 0.85rem;
 	font-size: 0.92rem;
 	line-height: 1.35;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 }
 
 .hero-copy .title-meta {
@@ -2213,7 +2172,7 @@ section:has(.people-carousel) astro-island {
 	margin: 1rem 0 0;
 	font-size: 0.92rem;
 	line-height: 1.65;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 }
 
 .title-credits {
@@ -2234,14 +2193,14 @@ section:has(.people-carousel) astro-island {
 	margin: 0;
 	font-size: 0.78rem;
 	line-height: 1.35;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 }
 
 .title-credits dd {
 	margin: 0;
 	font-size: 0.88rem;
 	line-height: 1.45;
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 }
 
 .title-meta {
@@ -2278,18 +2237,18 @@ section:has(.people-carousel) astro-island {
 	font-weight: 600;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 }
 
 .title-meta-value {
 	font-size: 1rem;
 	font-weight: 600;
 	line-height: 1.15;
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 }
 
 .title-meta-value.is-accent {
-	color: color-mix(in srgb, var(--color-orbit-accent) 88%, white);
+	color: color-mix(in srgb, var(--color-orbitarr-accent) 88%, white);
 }
 
 .title-meta-tags {
@@ -2308,13 +2267,13 @@ section:has(.people-carousel) astro-island {
 	background: rgba(255, 255, 255, 0.045);
 	font-size: 0.76rem;
 	line-height: 1.2;
-	color: color-mix(in srgb, var(--color-orbit-paper) 82%, var(--color-orbit-muted));
+	color: color-mix(in srgb, var(--color-orbitarr-paper) 82%, var(--color-orbitarr-muted));
 }
 
 .title-meta-tag.is-badge {
 	border-color: rgba(255, 255, 255, 0.12);
 	background: rgba(255, 255, 255, 0.07);
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 	font-weight: 500;
 }
 
@@ -2323,7 +2282,7 @@ section:has(.people-carousel) astro-island {
 	padding-top: 0.1rem;
 	font-size: 0.72rem;
 	line-height: 1.4;
-	color: color-mix(in srgb, var(--color-orbit-muted) 88%, transparent);
+	color: color-mix(in srgb, var(--color-orbitarr-muted) 88%, transparent);
 }
 
 @media (min-width: 768px) {
@@ -2385,7 +2344,7 @@ section:has(.people-carousel) astro-island {
 	width: 1.75rem;
 	border-radius: 0.35rem;
 	object-fit: cover;
-	background: var(--color-orbit-panel);
+	background: var(--color-orbitarr-panel);
 }
 
 .search-hit-name {
@@ -2396,7 +2355,7 @@ section:has(.people-carousel) astro-island {
 .search-hit-meta {
 	display: block;
 	font-size: 0.72rem;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 }
 
 .search-more-link {
@@ -2405,7 +2364,7 @@ section:has(.people-carousel) astro-island {
 	border-top: 1px solid rgba(255, 255, 255, 0.06);
 	font-size: 0.84rem;
 	font-weight: 600;
-	color: var(--color-orbit-accent);
+	color: var(--color-orbitarr-accent);
 	text-align: center;
 	text-decoration: none;
 }
@@ -2426,7 +2385,7 @@ section:has(.people-carousel) astro-island {
 	background: transparent;
 	padding: 0.35rem 0.85rem;
 	font-size: 0.82rem;
-	color: var(--color-orbit-muted);
+	color: var(--color-orbitarr-muted);
 	cursor: pointer;
 }
 
@@ -2434,7 +2393,7 @@ section:has(.people-carousel) astro-island {
 .search-tab[aria-selected='true'] {
 	border-color: rgba(255, 255, 255, 0.18);
 	background: rgba(255, 255, 255, 0.06);
-	color: var(--color-orbit-paper);
+	color: var(--color-orbitarr-paper);
 }
 
 .activity-list {

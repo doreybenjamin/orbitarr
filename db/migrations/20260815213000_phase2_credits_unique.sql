@@ -1,4 +1,4 @@
--- Orbitarr Phase 2 indexes. Apply on the Orbitarr Supabase project only.
+-- Orbitarr Phase 2 indexes. Apply on the Orbitarr database only.
 
 ALTER TABLE "media_credits" ALTER COLUMN "job" SET DEFAULT '';
 ALTER TABLE "media_credits" ALTER COLUMN "character" SET DEFAULT '';

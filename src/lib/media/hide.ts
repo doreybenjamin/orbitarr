@@ -3,15 +3,6 @@ import { recordActivity } from '../activity';
 import { getDb } from '../db/client';
 import { hiddenMedia, media } from '../db/schema';
 
-export async function isMediaHidden(mediaId: string): Promise<boolean> {
-	const [row] = await getDb()
-		.select({ mediaId: hiddenMedia.mediaId })
-		.from(hiddenMedia)
-		.where(eq(hiddenMedia.mediaId, mediaId))
-		.limit(1);
-	return Boolean(row);
-}
-
 export async function setMediaHidden(args: {
 	type: 'movie' | 'series';
 	tmdbId: number;

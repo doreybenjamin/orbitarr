@@ -156,16 +156,16 @@ const filmographyRoles = sortedRoles.map((item) => ({
 				<h1 class="page-title">{talent.name}</h1>
 				{
 					sortedRoles.length > 0 ? (
-						<p class="text-sm text-orbit-muted">
+						<p class="text-sm text-orbitarr-muted">
 							{sortedRoles.map((item) => TALENT_ROLE_LABELS[item.roleType] ?? item.roleType).join(' · ')}
 						</p>
 					) : talent.knownForDepartment ? (
-						<p class="text-sm text-orbit-muted">{talent.knownForDepartment}</p>
+						<p class="text-sm text-orbitarr-muted">{talent.knownForDepartment}</p>
 					) : null
 				}
 				{
 					talent.biography && (
-						<p class="talent-bio whitespace-pre-wrap text-sm leading-relaxed text-orbit-muted">
+						<p class="talent-bio whitespace-pre-wrap text-sm leading-relaxed text-orbitarr-muted">
 							{talent.biography}
 						</p>
 					)
@@ -242,12 +242,12 @@ const filmographyRoles = sortedRoles.map((item) => ({
 			</div>
 			{
 				catalogLoadFailed ? (
-					<p class="text-sm text-orbit-warn" role="status">
+					<p class="text-sm text-orbitarr-warn" role="status">
 						The filmography could not be loaded right now. Try again in a moment.
 					</p>
 				) : credits.rows.length === 0 ? (
 					<div class="space-y-2">
-						<p class="text-sm text-orbit-muted">
+						<p class="text-sm text-orbitarr-muted">
 							{role || selectedGenres.length > 0
 								? 'No titles match these filters right now.'
 								: filmographyStatus === 'ready'
@@ -261,7 +261,7 @@ const filmographyRoles = sortedRoles.map((item) => ({
 						<script is:inline>
 							try {
 								sessionStorage.removeItem(
-									`orbit-filmography-pending:${location.pathname}`,
+									`orbitarr-filmography-pending:${location.pathname}`,
 								);
 							} catch (_) {}
 						</script>
