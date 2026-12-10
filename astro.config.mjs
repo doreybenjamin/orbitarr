@@ -16,6 +16,13 @@ for (const file of ['.env.local', '.env']) {
 export default defineConfig({
 	output: 'server',
 	session: false,
+	security: {
+		// Believe the Host and X-Forwarded-Proto of the request, whatever the domain: a self-hosted
+		// app is reached by an unknown name, often through an HTTPS reverse proxy. Without this,
+		// "Sync now" and "Log out" are refused as cross-site there. Browsers set both headers
+		// themselves, so another site still cannot pass the origin check.
+		allowedDomains: [{ protocol: 'http' }, { protocol: 'https' }],
+	},
 	integrations: [
 		svelte(),
 	],

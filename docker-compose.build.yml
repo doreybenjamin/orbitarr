@@ -1,0 +1,6 @@
+# For contributors: run the stack from this source tree instead of the published image.
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+services:
+  orbitarr:
+    image: orbitarr:local
+    build: .

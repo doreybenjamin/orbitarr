@@ -7,7 +7,7 @@ alwaysApply: true
 
 Schema changes require deterministic, reviewable migrations. Never manually alter production schemas. Never delete production data accidentally. Reverse when practical.
 
-**Migrations**: SQL files in `db/migrations/` are the only schema history; Drizzle does not generate or run migrations. The Docker `migrate` service applies them before `web` and `worker` start. Add files, never edit released ones. See `AGENTS.md`.
+**Migrations**: SQL files in `db/migrations/` are the only schema history; Drizzle does not generate or run migrations. The Docker application container applies them on every start, before the web server and the worker. Add files, never edit released ones. See `AGENTS.md`.
 
 Prefer DB constraints over app-only assumptions: unique TMDb IDs, unique Arr external IDs, unique follows, FKs, NOT NULL where appropriate.
 

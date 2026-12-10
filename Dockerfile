@@ -12,10 +12,8 @@ FROM deps AS build
 COPY . .
 RUN pnpm build
 
-# One image, three commands:
-#   web (default)  node dist/server/entry.mjs
-#   worker         node_modules/.bin/tsx src/worker/index.ts
-#   migrate        sh docker/migrate.sh   (needs the PG* variables)
+# One image, one container: src/runtime/start.ts waits for PostgreSQL, applies db/migrations,
+# then runs the web server and the background worker as two processes.
 FROM base AS app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4321 ORBITARR_DATA_DIR=/data MIGRATIONS_DIR=/app/db/migrations
 RUN apk add --no-cache postgresql-client
@@ -24,9 +22,9 @@ COPY --from=build /app/dist ./dist
 COPY package.json tsconfig.json ./
 COPY src ./src
 COPY db/migrations ./db/migrations
-COPY docker/migrate.sh ./docker/migrate.sh
+COPY docker ./docker
 RUN mkdir /data && chown node:node /data
 USER node
 EXPOSE 4321
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD wget -qO- http://127.0.0.1:4321/login >/dev/null || exit 1
-CMD ["node", "dist/server/entry.mjs"]
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --start-interval=3s CMD ["node", "--import", "tsx", "src/runtime/healthcheck.ts"]
+CMD ["node", "--import", "tsx", "src/runtime/start.ts"]

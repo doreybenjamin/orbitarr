@@ -2,7 +2,7 @@
 
 ## Deployment
 
-Orbitarr is deployed with Docker only: `docker-compose.yml` runs `db`, `migrate`, `web` and `worker` from the one image built by `Dockerfile`. Do not add code or settings for another hosting platform.
+Orbitarr is deployed with Docker only: `docker-compose.yml` runs `db` and one `orbitarr` container, whose image is built by `Dockerfile`. `src/runtime/start.ts` waits for PostgreSQL, applies the migrations, then runs the web server and the worker as two processes. Do not add code or settings for another hosting platform. See `docs/docker.md`.
 
 ## Cursor cloud environment
 
@@ -18,6 +18,6 @@ Do not modify `src/lib/server/auth.ts` or other files outside the scope of the t
 The canonical history is `db/migrations/`; `src/lib/db/schema.ts` (Drizzle) is only the query layer.
 
 - To change the schema, add a new additive `.sql` file there and mirror it in `schema.ts`, in the same PR.
-- Never edit or rename a migration that has already been released: `migrate` tracks applied files by name.
-- In Docker, `web` and `worker` start only after `migrate` has succeeded, so updating the stack (`docker compose pull && docker compose up -d`, or `up -d --build` from source) applies the schema before the new code runs.
+- Never edit or rename a migration that has already been released: `docker/migrate.sh` tracks applied files by name.
+- In Docker, the application container applies the migrations on every start, before the web server and the worker, so updating the stack applies the schema before the new code runs.
 - Check with the `orbitarr_applied_migrations` table. SQL error `42703` in the logs means a migration is missing from the image or was not applied.

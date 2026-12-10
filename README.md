@@ -30,73 +30,17 @@ Taken from the local [demo environment](#demo-data). Movie data and images come 
 
 ## Quick start with Docker
 
-No `.env` file is needed. Create a `docker-compose.yml`:
-
-```yaml
-services:
-  db:
-    image: postgres:17-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: orbitarr
-      POSTGRES_DB: orbitarr
-      POSTGRES_HOST_AUTH_METHOD: trust   # the database is only reachable inside this Compose network
-    volumes:
-      - orbitarr-db:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U orbitarr -d orbitarr"]
-      interval: 5s
-      retries: 10
-
-  migrate:
-    image: ghcr.io/doreybenjamin/orbitarr:latest
-    depends_on:
-      db: { condition: service_healthy }
-    environment:
-      PGHOST: db
-      PGUSER: orbitarr
-      PGDATABASE: orbitarr
-    entrypoint: ["sh", "docker/migrate.sh"]
-    restart: "no"
-
-  web:
-    image: ghcr.io/doreybenjamin/orbitarr:latest
-    restart: unless-stopped
-    depends_on:
-      migrate: { condition: service_completed_successfully }
-    environment: &env
-      DATABASE_URL: postgres://orbitarr@db:5432/orbitarr
-    volumes:
-      - orbitarr-data:/data
-    ports:
-      - "4321:4321"
-
-  worker:
-    image: ghcr.io/doreybenjamin/orbitarr:latest
-    command: ["node_modules/.bin/tsx", "src/worker/index.ts"]
-    healthcheck:
-      disable: true
-    restart: unless-stopped
-    depends_on:
-      migrate: { condition: service_completed_successfully }
-    environment: *env
-    volumes:
-      - orbitarr-data:/data
-
-volumes:
-  orbitarr-db:
-  orbitarr-data:
-```
-
-Start it:
+One application container and one PostgreSQL container. No `.env` file is needed.
 
 ```bash
+mkdir orbitarr && cd orbitarr
+curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.2.0/docker-compose.yml
 docker compose up -d
 ```
 
 Open [http://localhost:4321](http://localhost:4321). On first visit Orbitarr asks you to choose the sign-in password (do it right away: until then, anyone who can reach the page can set it). Then enter your TMDB, Radarr, and Sonarr keys in Settings.
 
-The encryption key and session secret are generated on first start into the `orbitarr-data` volume. Back that volume up with the database: without the key, saved service keys cannot be decrypted. To build the image yourself, use the repository's `docker-compose.yml` (`docker compose up -d --build`).
+**From another machine, sign-in needs HTTPS** (a reverse proxy or an SSH tunnel). See the [Docker guide](docs/docker.md) for secure access, configuration, backups, updates and troubleshooting.
 
 ## Configuration
 

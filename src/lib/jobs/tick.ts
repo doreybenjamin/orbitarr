@@ -82,6 +82,10 @@ export async function runSyncTick(options: {
 	budgetMs?: number;
 	source: string;
 	forceArrSync?: boolean;
+	/** Stops claiming new jobs once aborted. */
+	signal?: AbortSignal;
+	/** Called with the job about to run, then with null when it is done. */
+	onJob?: (jobId: string | null) => void;
 }) {
 	const started = Date.now();
 	const budgetMs = options.budgetMs ?? SYNC_BUDGET_MS;
@@ -94,7 +98,7 @@ export async function runSyncTick(options: {
 	let failed = 0;
 	let retried = 0;
 
-	while (Date.now() - started < budgetMs) {
+	while (!options.signal?.aborted && Date.now() - started < budgetMs) {
 		const remaining = budgetMs - (Date.now() - started);
 		if (remaining < MIN_REMAINING_MS) {
 			break;
@@ -107,7 +111,9 @@ export async function runSyncTick(options: {
 			await releaseJob(job.id);
 			break;
 		}
+		options.onJob?.(job.id);
 		const result = await executeJob(job);
+		options.onJob?.(null);
 		processed += 1;
 		if (result === 'succeeded') succeeded += 1;
 		else if (result === 'failed') failed += 1;

@@ -1,17 +1,9 @@
-# Orbitarr, self-hosted: web app + background worker + Postgres. No .env needed:
-#   docker compose up -d --build
+# Orbitarr, self-hosted. No .env needed:
+#   docker compose up -d
 # The database is only reachable on the internal Compose network (no password, no published port).
 # The encryption key and session secret are generated into the orbitarr-data volume.
 # On first visit, Orbitarr asks you to choose the sign-in password.
 name: orbitarr
-
-x-orbitarr-env: &orbitarr-env
-  DATABASE_URL: postgres://orbitarr@db:5432/orbitarr
-  # Optional overrides (a value set here beats the one saved in Settings), via a .env file:
-  TMDB_ACCESS_TOKEN: ${TMDB_ACCESS_TOKEN:-}
-  TMDB_API_KEY: ${TMDB_API_KEY:-}
-  TMDB_LANGUAGE: ${TMDB_LANGUAGE:-}
-  LOG_LEVEL: ${LOG_LEVEL:-info}
 
 services:
   db:
@@ -29,46 +21,32 @@ services:
       timeout: 5s
       retries: 10
 
-  migrate:
-    build: &orbitarr-build
-      context: .
-    image: orbitarr:local
+  # Web app and background worker. Database migrations run on every start, before both.
+  orbitarr:
+    image: ghcr.io/doreybenjamin/orbitarr:${ORBITARR_VERSION:-v0.2.0}
+    restart: unless-stopped
+    # Reaps the short-lived processes left behind by health checks.
+    init: true
     depends_on:
       db:
         condition: service_healthy
+    # Time for requests and the running sync job to finish.
+    stop_grace_period: 30s
     environment:
-      PGHOST: db
-      PGUSER: orbitarr
-      PGDATABASE: orbitarr
-    entrypoint: ["sh", "docker/migrate.sh"]
-    restart: "no"
-
-  web:
-    build: *orbitarr-build
-    image: orbitarr:local
-    restart: unless-stopped
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-    environment: *orbitarr-env
+      DATABASE_URL: postgres://orbitarr@db:5432/orbitarr
+      # All optional, set them in a .env file next to this one.
+      # A value set here beats the one saved in Settings.
+      TMDB_ACCESS_TOKEN: ${TMDB_ACCESS_TOKEN:-}
+      TMDB_API_KEY: ${TMDB_API_KEY:-}
+      TMDB_LANGUAGE: ${TMDB_LANGUAGE:-}
+      ORBITARR_AUTH_PASSWORD: ${ORBITARR_AUTH_PASSWORD:-}
+      ORBITARR_AUTH_SECRET: ${ORBITARR_AUTH_SECRET:-}
+      ORBITARR_ENCRYPTION_KEY: ${ORBITARR_ENCRYPTION_KEY:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
     volumes:
       - orbitarr-data:/data
     ports:
-      - "${ORBITARR_PORT:-4321}:4321"
-
-  worker:
-    build: *orbitarr-build
-    image: orbitarr:local
-    command: ["node_modules/.bin/tsx", "src/worker/index.ts"]
-    healthcheck:
-      disable: true
-    restart: unless-stopped
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-    environment: *orbitarr-env
-    volumes:
-      - orbitarr-data:/data
+      - "${ORBITARR_BIND:-0.0.0.0}:${ORBITARR_PORT:-4321}:4321"
 
 volumes:
   orbitarr-db:

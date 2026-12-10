@@ -73,7 +73,11 @@ function firstRow(result: unknown): Record<string, unknown> | null {
 }
 
 export async function claimNextJob(): Promise<ClaimedJob | null> {
-	const result = await getDb().execute(sql`
+	const result = await getDb().transaction(async (tx) => {
+		// The worker and "Sync now" claim concurrently. One claimer at a time, so that the check
+		// for a running twin below sees what the previous one took.
+		await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('sync_jobs_claim'))`);
+		return tx.execute(sql`
 		UPDATE sync_jobs AS j
 		SET status = 'running',
 			started_at = now(),
@@ -81,6 +85,13 @@ export async function claimNextJob(): Promise<ClaimedJob | null> {
 		WHERE j.id = (
 			SELECT s.id FROM sync_jobs AS s
 			WHERE s.status = 'queued' AND s.scheduled_at <= now()
+				AND NOT EXISTS (
+					SELECT 1 FROM sync_jobs AS r
+					WHERE r.status = 'running'
+						AND r.job_type = s.job_type
+						AND r.entity_type IS NOT DISTINCT FROM s.entity_type
+						AND r.entity_id IS NOT DISTINCT FROM s.entity_id
+				)
 			ORDER BY
 				CASE s.job_type
 					WHEN 'sync_radarr' THEN 1
@@ -99,7 +110,8 @@ export async function claimNextJob(): Promise<ClaimedJob | null> {
 			FOR UPDATE SKIP LOCKED
 		)
 		RETURNING j.id, j.job_type, j.entity_type, j.entity_id, j.attempts
-	`);
+		`);
+	});
 
 	const row = firstRow(result);
 	return row ? asClaimedJob(row) : null;
