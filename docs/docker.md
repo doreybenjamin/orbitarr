@@ -15,7 +15,7 @@ Requirements: Docker Engine with the Compose plugin.
 
 ```bash
 mkdir orbitarr && cd orbitarr
-curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.2.1/docker-compose.yml
+curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.1.0/docker-compose.yml
 docker compose up -d
 ```
 
@@ -103,11 +103,11 @@ docker compose pull
 docker compose up -d
 ```
 
-### From 0.2.0 or earlier
+### From an installation made before 0.1.0
 
 The port used to be published on every interface. It is now published on `127.0.0.1` only. If you reach Orbitarr through another machine's reverse proxy or from your network, add `ORBITARR_BIND` to `.env` before updating (see [Access it securely](#access-it-securely)).
 
-### From the four-service layout (`db`, `migrate`, `web`, `worker`)
+#### From the four-service layout (`db`, `migrate`, `web`, `worker`)
 
 Replace `docker-compose.yml`, keep the project name (`orbitarr`) so the same volumes are used, then remove the old containers before starting:
 

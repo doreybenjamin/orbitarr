@@ -24,7 +24,7 @@ services:
 
   # Web app and background worker. Database migrations run on every start, before both.
   orbitarr:
-    image: ghcr.io/doreybenjamin/orbitarr:${ORBITARR_VERSION:-v0.2.1}
+    image: ghcr.io/doreybenjamin/orbitarr:${ORBITARR_VERSION:-v0.1.0}
     restart: unless-stopped
     # Reaps the short-lived processes left behind by health checks.
     init: true

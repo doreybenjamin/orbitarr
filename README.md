@@ -34,7 +34,7 @@ One application container and one PostgreSQL container. No `.env` file is needed
 
 ```bash
 mkdir orbitarr && cd orbitarr
-curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.2.1/docker-compose.yml
+curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.1.0/docker-compose.yml
 docker compose up -d
 ```
 
