@@ -19,7 +19,7 @@ curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.1.0/docker
 docker compose up -d
 ```
 
-Open Orbitarr at `http://localhost:4321`, from the Docker host or through [one of the ways below](#access-it-securely). On first visit, choose the sign-in password right away: until then, anyone who can reach the page can set it. Then enter your TMDB, Radarr and Sonarr keys in Settings. All of them are optional to start the app.
+Open Orbitarr at `http://localhost:4321`, from the Docker host or through [one of the ways below](#access-it-securely). On first visit, choose the sign-in username and password right away: until then, anyone who can reach the page can set them. Then enter your TMDB, Radarr and Sonarr keys in Settings. All of them are optional to start the app.
 
 ## Access it securely
 
@@ -61,7 +61,8 @@ Everything is optional. Put the variables you need in a `.env` file next to `doc
 | `ORBITARR_PORT` | `4321` | Port published on the host. |
 | `ORBITARR_BIND` | `127.0.0.1` | Host address the port is published on. The default allows this machine only. |
 | `TMDB_ACCESS_TOKEN`, `TMDB_API_KEY`, `TMDB_LANGUAGE` | | Take precedence over the values saved in Settings. |
-| `ORBITARR_AUTH_PASSWORD` | | Fixes the sign-in password. Without it, you choose one on first visit. |
+| `ORBITARR_AUTH_PASSWORD` | | Fixes the sign-in password. Without it, you choose a username and password on first visit. |
+| `ORBITARR_AUTH_USERNAME` | `admin` | Username that goes with `ORBITARR_AUTH_PASSWORD`. Ignored without it. |
 | `ORBITARR_AUTH_SECRET`, `ORBITARR_ENCRYPTION_KEY` | generated | Session signing and encryption of saved keys. Changing the encryption key makes saved keys unreadable. |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`. |
 

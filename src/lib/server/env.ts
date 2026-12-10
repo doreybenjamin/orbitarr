@@ -89,6 +89,10 @@ export const env = {
 	get encryptionKey(): string | undefined {
 		return readOrCreateSecret('ORBITARR_ENCRYPTION_KEY', 'encryption.key');
 	},
+	/** Goes with ORBITARR_AUTH_PASSWORD, ignored without it. */
+	get authUsername(): string | undefined {
+		return readEnv('ORBITARR_AUTH_USERNAME');
+	},
 	get authPassword(): string | undefined {
 		return readEnv('ORBITARR_AUTH_PASSWORD');
 	},

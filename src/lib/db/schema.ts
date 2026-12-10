@@ -315,6 +315,7 @@ export const appSettings = pgTable('app_settings', {
 	encryptedTmdbAccessToken: text('encrypted_tmdb_access_token'),
 	encryptedTmdbApiKey: text('encrypted_tmdb_api_key'),
 	passwordHash: text('password_hash'),
+	authUsername: text('auth_username'),
 	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

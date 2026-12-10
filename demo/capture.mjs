@@ -93,7 +93,7 @@ const setViewport = (width, height) =>
 await setViewport(1440, 1340);
 await goto('/login');
 const status = await evaluate(`fetch('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' },
-	body: JSON.stringify({ password: ${JSON.stringify(process.env.ORBITARR_AUTH_PASSWORD)} }) }).then((r) => r.status)`);
+	body: JSON.stringify({ username: 'admin', password: ${JSON.stringify(process.env.ORBITARR_AUTH_PASSWORD)} }) }).then((r) => r.status)`);
 if (status !== 200) throw new Error(`Login failed: ${status}`);
 
 await mkdir(OUT, { recursive: true });

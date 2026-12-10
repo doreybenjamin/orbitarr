@@ -2,7 +2,7 @@
 #   docker compose up -d
 # The database is only reachable on the internal Compose network (no password, no published port).
 # The encryption key and session secret are generated into the orbitarr-data volume.
-# On first visit, Orbitarr asks you to choose the sign-in password.
+# On first visit, Orbitarr asks you to choose the sign-in username and password.
 # The port is only reachable from this machine; set ORBITARR_BIND to publish it elsewhere.
 name: orbitarr
 
@@ -40,6 +40,7 @@ services:
       TMDB_ACCESS_TOKEN: ${TMDB_ACCESS_TOKEN:-}
       TMDB_API_KEY: ${TMDB_API_KEY:-}
       TMDB_LANGUAGE: ${TMDB_LANGUAGE:-}
+      ORBITARR_AUTH_USERNAME: ${ORBITARR_AUTH_USERNAME:-}
       ORBITARR_AUTH_PASSWORD: ${ORBITARR_AUTH_PASSWORD:-}
       ORBITARR_AUTH_SECRET: ${ORBITARR_AUTH_SECRET:-}
       ORBITARR_ENCRYPTION_KEY: ${ORBITARR_ENCRYPTION_KEY:-}

@@ -38,7 +38,7 @@ curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.1.0/docker
 docker compose up -d
 ```
 
-Open [http://localhost:4321](http://localhost:4321) on the same machine: by default, Orbitarr is not reachable from the network. On first visit Orbitarr asks you to choose the sign-in password (do it right away: until then, anyone who can reach the page can set it). Then enter your TMDB, Radarr, and Sonarr keys in Settings.
+Open [http://localhost:4321](http://localhost:4321) on the same machine: by default, Orbitarr is not reachable from the network. On first visit Orbitarr asks you to choose the sign-in username and password (do it right away: until then, anyone who can reach the page can set them). Then enter your TMDB, Radarr, and Sonarr keys in Settings.
 
 **From another machine**, use an SSH tunnel or an HTTPS reverse proxy: sign-in does not work over plain HTTP. See the [Docker guide](docs/docker.md) for access from your network, configuration, backups, updates and troubleshooting.
 
@@ -48,7 +48,8 @@ Open [http://localhost:4321](http://localhost:4321) on the same machine: by defa
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection string. Required. |
 | `ORBITARR_ENCRYPTION_KEY` | Encrypts keys stored in the database (AES-256-GCM). Required, unless `ORBITARR_DATA_DIR` is set (then generated there). |
-| `ORBITARR_AUTH_PASSWORD` | Optional. Fixes the sign-in password from the environment. Without it, you choose one on first visit and it is stored hashed in the database. |
+| `ORBITARR_AUTH_PASSWORD` | Optional. Fixes the sign-in password from the environment. Without it, you choose a username and password on first visit; the password is stored hashed in the database. |
+| `ORBITARR_AUTH_USERNAME` | Optional. Username that goes with `ORBITARR_AUTH_PASSWORD`, `admin` by default. |
 | `ORBITARR_AUTH_SECRET` | Signs the session cookie. Required, unless `ORBITARR_DATA_DIR` is set. |
 | `ORBITARR_DATA_DIR` | Directory where missing secrets are generated and kept (`/data` in Docker). |
 | `TMDB_ACCESS_TOKEN`, `TMDB_API_KEY`, `TMDB_LANGUAGE` | Optional. Override what is saved in Settings. |

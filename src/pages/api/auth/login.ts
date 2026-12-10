@@ -3,7 +3,7 @@ import {
 	createSessionToken,
 	isAuthConfigured,
 	sessionCookie,
-	verifyPassword,
+	verifyCredentials,
 } from '../../../lib/server/auth';
 
 export const prerender = false;
@@ -13,9 +13,13 @@ export const POST: APIRoute = async ({ request }) => {
 		return Response.json({ error: 'Orbitarr is not set up yet. Open /setup to choose a password.' }, { status: 503 });
 	}
 
-	const body = (await request.json().catch(() => null)) as { password?: string } | null;
-	if (!body?.password || !(await verifyPassword(body.password))) {
-		return Response.json({ error: 'Invalid password' }, { status: 401 });
+	const body = (await request.json().catch(() => null)) as { username?: string; password?: string } | null;
+	if (
+		typeof body?.username !== 'string' ||
+		typeof body.password !== 'string' ||
+		!(await verifyCredentials(body.username, body.password))
+	) {
+		return Response.json({ error: 'Invalid username or password' }, { status: 401 });
 	}
 
 	return new Response(JSON.stringify({ ok: true }), {
