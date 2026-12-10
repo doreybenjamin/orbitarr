@@ -113,13 +113,67 @@ textarea {
 }
 
 .sidebar-brand {
-	display: block;
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
 	padding: 0.35rem 0.75rem 0.15rem;
 	font-size: 1.05rem;
 	font-weight: 600;
 	letter-spacing: -0.03em;
 	color: var(--color-orbitarr-paper);
+}
+
+.sidebar-brand a {
+	color: inherit;
 	text-decoration: none;
+}
+
+.sidebar-version {
+	font-size: 0.68rem;
+	font-weight: 400;
+	letter-spacing: 0;
+	color: var(--color-orbitarr-muted);
+}
+
+/* A "!" beside the version: a newer image is published. The words show on hover and on focus (a tap on a phone). */
+.update-mark {
+	position: relative;
+	display: grid;
+	width: 1rem;
+	height: 1rem;
+	place-items: center;
+	border: 1px solid var(--color-orbitarr-warn);
+	border-radius: 999px;
+	font-size: 0.65rem;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: 0;
+	color: var(--color-orbitarr-warn);
+	cursor: default;
+}
+
+.update-mark-tip {
+	position: absolute;
+	top: calc(100% + 6px);
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 8;
+	width: max-content;
+	max-width: 8.5rem;
+	border: 1px solid var(--color-orbitarr-line);
+	border-radius: 0.5rem;
+	background: var(--color-orbitarr-panel);
+	padding: 0.3rem 0.5rem;
+	font-size: 0.75rem;
+	font-weight: 500;
+	color: var(--color-orbitarr-paper);
+	opacity: 0;
+	pointer-events: none;
+}
+
+.update-mark:hover .update-mark-tip,
+.update-mark:focus .update-mark-tip {
+	opacity: 1;
 }
 
 .sidebar-nav,
@@ -533,7 +587,6 @@ textarea {
 		transition: transform 180ms ease;
 	}
 
-	.sidebar-brand,
 	.sidebar-link-primary,
 	.sidebar-spacer-desktop {
 		display: none;

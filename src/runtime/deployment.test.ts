@@ -24,6 +24,10 @@ describe('published deployment', () => {
 });
 
 describe('installation guide', () => {
+	it('pins the example to this release', () => {
+		assert.ok(read('README.md').includes(`image: ghcr.io/doreybenjamin/orbitarr:v${version} `));
+	});
+
 	it('downloads the compose file of this release', () => {
 		assert.ok(read('README.md').includes(`/orbitarr/v${version}/docker-compose.yml`));
 	});

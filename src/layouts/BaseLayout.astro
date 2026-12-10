@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import GlobalSearch from '../components/GlobalSearch.svelte';
+import { appVersion, imageUpdates } from '../lib/server/app-version';
 import { isAuthConfigured, isValidSessionToken, readSessionCookie } from '../lib/server/auth';
 import { loadTmdbCredentialStatus } from '../lib/settings/service-credentials';
 
@@ -30,6 +31,13 @@ const seriesActive =
 const hiddenActive = pathname.startsWith('/hidden');
 const activityActive = pathname.startsWith('/activity');
 const settingsActive = pathname.startsWith('/settings');
+let newerVersion: string | null = null;
+if (loggedIn && !hideNav) {
+	// Not awaited: a page never waits for ghcr.io, the answer shows on a later one.
+	void imageUpdates.tick();
+	newerVersion = imageUpdates.newer();
+}
+const updateMessage = `Update available: version ${newerVersion}`;
 let showTmdbSetup = false;
 if (loggedIn && !settingsActive && !hideNav) {
 	const tmdbCredentials = await loadTmdbCredentialStatus();
@@ -88,7 +96,15 @@ if (loggedIn && !settingsActive && !hideNav) {
 							</svg>
 						</label>
 						<p class="sidebar-mobile-title md:hidden">Options</p>
-						<a class="sidebar-brand" href="/">Orbitarr</a>
+						<div class="sidebar-brand">
+							<a href="/">Orbitarr</a>
+							<small class="sidebar-version">v{appVersion}</small>
+							{newerVersion && (
+								<span class="update-mark" role="img" aria-label={updateMessage} tabindex="0">
+									!<span class="update-mark-tip" aria-hidden="true">{updateMessage}</span>
+								</span>
+							)}
+						</div>
 						<nav class="sidebar-nav" aria-label="Principal">
 							<a class:list={['sidebar-link', 'sidebar-link-primary', homeActive && 'is-active']} href="/" aria-current={homeActive ? 'page' : undefined}>
 								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">

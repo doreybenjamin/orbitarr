@@ -27,58 +27,49 @@ Taken from the local [demo environment](#demo-data). Movie data and images come 
 - Title pages with cast, crew, and a manual add to Radarr or Sonarr (quality profile and tags).
 - Library of titles already in Radarr or Sonarr, with hidden titles and an activity log.
 - Background sync through a job queue.
+- The running version next to the name, with a "!" when a newer one is published (read from ghcr.io every six hours, without any credential; nothing is updated for you).
 
 ## Quick start with Docker
 
-One container, with PostgreSQL inside. No `.env` file is needed.
-
-```bash
-mkdir orbitarr && cd orbitarr
-curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.1.0/docker-compose.yml
-docker compose up -d
-```
-
-Open [http://localhost:4321](http://localhost:4321) on the same machine: by default, Orbitarr is not reachable from the network. On first visit Orbitarr asks you to choose the sign-in username and password (do it right away: until then, anyone who can reach the page can set them). Then enter your TMDB, Radarr, and Sonarr keys in Settings.
-
-**From another machine**, use an SSH tunnel or an HTTPS reverse proxy: sign-in does not work over plain HTTP. See the [Docker guide](docs/docker.md) for access from your network, configuration, backups, updates and troubleshooting.
-
-### Example `docker-compose.yml`
-
-This is the file the command above downloads, without its comments. It runs the `latest` image: `docker compose pull` moves to the newest release, so back up first. Copy it if you would rather write it yourself, for example in a Portainer stack:
+One container, with PostgreSQL inside. No `.env` file and nothing to fill in. Save this as `docker-compose.yml` (or paste it into a Portainer stack):
 
 ```yaml
 name: orbitarr
 
 services:
   orbitarr:
-    image: ghcr.io/doreybenjamin/orbitarr:${ORBITARR_VERSION:-latest}
+    image: ghcr.io/doreybenjamin/orbitarr:v0.1.0  # pin a version rather than latest
+    container_name: orbitarr
     restart: unless-stopped
-    stop_grace_period: 30s
-    environment:
-      DATABASE_URL: ${ORBITARR_DATABASE_URL:-}
-      ORBITARR_NEW_DATABASE: ${ORBITARR_NEW_DATABASE:-}
-      TMDB_ACCESS_TOKEN: ${TMDB_ACCESS_TOKEN:-}
-      TMDB_API_KEY: ${TMDB_API_KEY:-}
-      TMDB_LANGUAGE: ${TMDB_LANGUAGE:-}
-      ORBITARR_AUTH_USERNAME: ${ORBITARR_AUTH_USERNAME:-}
-      ORBITARR_AUTH_PASSWORD: ${ORBITARR_AUTH_PASSWORD:-}
-      ORBITARR_AUTH_SECRET: ${ORBITARR_AUTH_SECRET:-}
-      ORBITARR_ENCRYPTION_KEY: ${ORBITARR_ENCRYPTION_KEY:-}
-      LOG_LEVEL: ${LOG_LEVEL:-info}
-    volumes:
-      - orbitarr-data:/data
+    stop_grace_period: 30s                        # lets PostgreSQL stop cleanly
     ports:
-      - "${ORBITARR_BIND:-127.0.0.1}:${ORBITARR_PORT:-4321}:4321"
+      - "127.0.0.1:4321:4321"                     # this machine only; see the Docker guide
+    volumes:
+      - orbitarr-data:/data                       # database and secrets
 
 volumes:
   orbitarr-data:
 ```
 
-**None of the variables is required**: the file works as is, without a `.env` file. `${NAME:-}` takes `NAME` from a `.env` file next to this one and leaves it empty otherwise, which Orbitarr treats as not set. Add only the ones you want to change. If you set `ORBITARR_ENCRYPTION_KEY` or `ORBITARR_AUTH_SECRET` yourself on a new installation, also set `ORBITARR_NEW_DATABASE=true` (see the [Docker guide](docs/docker.md)).
+Then start it:
+
+```bash
+docker compose up -d
+```
+
+Open [http://localhost:4321](http://localhost:4321) on the same machine. On first visit Orbitarr asks you to choose the sign-in username and password (do it right away: until then, anyone who can reach the page can set them). Then enter your TMDB, Radarr, and Sonarr keys in Settings.
+
+**From another machine**, use an SSH tunnel or an HTTPS reverse proxy: sign-in does not work over plain HTTP. See the [Docker guide](docs/docker.md) for access from your network, configuration, backups, updates and troubleshooting.
+
+**To set options with a `.env` file**, download the repository's [docker-compose.yml](docker-compose.yml) instead: it passes the variables below to the container and runs the `latest` image.
+
+```bash
+curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.1.0/docker-compose.yml
+```
 
 ## Configuration
 
-With Docker, every variable is optional. The "required" notes below apply to running outside Docker.
+With Docker, every variable is optional. The "required" notes below apply to running outside Docker. If you set `ORBITARR_ENCRYPTION_KEY` or `ORBITARR_AUTH_SECRET` yourself on a new installation, also set `ORBITARR_NEW_DATABASE=true`.
 
 | Variable | Purpose |
 | --- | --- |
