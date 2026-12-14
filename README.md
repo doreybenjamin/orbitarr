@@ -38,7 +38,7 @@ name: orbitarr
 
 services:
   orbitarr:
-    image: ghcr.io/doreybenjamin/orbitarr:v0.1.1  # pin a version rather than latest
+    image: ghcr.io/doreybenjamin/orbitarr:v0.1.2  # pin a version rather than latest
     container_name: orbitarr
     restart: unless-stopped
     stop_grace_period: 30s                        # lets PostgreSQL stop cleanly
@@ -64,7 +64,7 @@ Open [http://localhost:4321](http://localhost:4321) on the same machine. On firs
 **To set options with a `.env` file**, download the repository's [docker-compose.yml](docker-compose.yml) instead: it passes the variables below to the container and runs the `latest` image.
 
 ```bash
-curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.1.1/docker-compose.yml
+curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.1.2/docker-compose.yml
 ```
 
 ## Configuration

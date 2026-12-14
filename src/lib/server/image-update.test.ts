@@ -85,4 +85,34 @@ describe('ImageUpdateCheck', () => {
 		assert.equal(updates.newer(), '0.2.0');
 		assert.deepEqual(failures, ['Update check failed (HTTP 503).']);
 	});
+
+	it('asks again after five minutes when the last question failed', async () => {
+		let fail = true;
+		const { fetchImpl } = registry(['v0.2.0']);
+		const { updates, clock } = check((async (input, init) =>
+			fail ? new Response('', { status: 503 }) : fetchImpl(input, init)) as typeof fetch);
+		await updates.tick();
+		fail = false;
+		clock.at = HOUR / 12 - 1;
+		await updates.tick();
+		assert.equal(updates.newer(), null);
+		clock.at = HOUR / 12;
+		await updates.tick();
+		assert.equal(updates.newer(), '0.2.0');
+	});
+
+	it('says why the registry could not be reached, and nothing else of the error', async () => {
+		const errors = [
+			new TypeError('fetch failed', { cause: Object.assign(new Error('secret detail'), { code: 'ENOTFOUND' }) }),
+			new DOMException('secret detail', 'TimeoutError'),
+		];
+		for (const error of errors) {
+			const { updates, failures } = check((async () => {
+				throw error;
+			}) as typeof fetch);
+			await updates.tick();
+			assert.doesNotMatch(failures[0], /secret/);
+			assert.match(failures[0], /^Update check failed \((ENOTFOUND|TimeoutError)\)\.$/);
+		}
+	});
 });

@@ -2,6 +2,7 @@
 const REGISTRY = 'https://ghcr.io';
 const REPOSITORY = 'doreybenjamin/orbitarr';
 const CHECK_INTERVAL_MS = 6 * 3_600_000;
+const RETRY_MS = 5 * 60_000;
 const TIMEOUT_MS = 30_000;
 const MAX_PAGES = 20;
 
@@ -35,6 +36,14 @@ class RegistryRefusal extends Error {
 	}
 }
 
+/** A code fit for the log: the HTTP status, else the network error code or the error's name, never its message. */
+function reason(error: unknown): string {
+	if (error instanceof RegistryRefusal) return `HTTP ${error.status}`;
+	const { name, cause } = (error ?? {}) as { name?: unknown; cause?: { code?: unknown } };
+	const code = String(cause?.code ?? name);
+	return /^\w+$/.test(code) ? code : 'unknown';
+}
+
 interface Options {
 	currentVersion: string;
 	now?: () => number;
@@ -48,7 +57,7 @@ interface Options {
  */
 export class ImageUpdateCheck {
 	private found: string | null = null;
-	private askedAt: number | null = null;
+	private nextAt = 0;
 
 	constructor(private readonly options: Options) {}
 
@@ -56,17 +65,18 @@ export class ImageUpdateCheck {
 		return this.found;
 	}
 
-	/** At most one question every six hours. A failure keeps the last answer. */
+	/** At most one question every six hours, or five minutes after a failure. A failure keeps the last answer. */
 	async tick(): Promise<void> {
 		const { currentVersion, now = Date.now, onFailure } = this.options;
 		const at = now();
-		if (this.askedAt !== null && at - this.askedAt < CHECK_INTERVAL_MS) return;
-		this.askedAt = at;
+		if (at < this.nextAt) return;
+		// Set before the question, so that pages loaded meanwhile do not ask it again.
+		this.nextAt = at + CHECK_INTERVAL_MS;
 		try {
 			this.found = newerRelease(currentVersion, await this.tags());
 		} catch (error) {
-			// Nothing of the error itself: only the HTTP code is worth keeping.
-			onFailure(`Update check failed${error instanceof RegistryRefusal ? ` (HTTP ${error.status})` : ''}.`);
+			this.nextAt = at + RETRY_MS;
+			onFailure(`Update check failed (${reason(error)}).`);
 		}
 	}
 
