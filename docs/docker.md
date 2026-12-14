@@ -10,7 +10,7 @@ Requirements: Docker Engine with the Compose plugin.
 
 ```bash
 mkdir orbitarr && cd orbitarr
-curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.1.0/docker-compose.yml
+curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.1.1/docker-compose.yml
 docker compose up -d
 ```
 
@@ -62,7 +62,7 @@ Everything is optional. Put the variables you need in a `.env` file next to `doc
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `ORBITARR_VERSION` | `latest` | Image tag to run. Set a release, such as `v0.1.0`, to stay on it. |
+| `ORBITARR_VERSION` | `latest` | Image tag to run. Set a release, such as `v0.1.1`, to stay on it. |
 | `ORBITARR_PORT` | `4321` | Port published on the host. |
 | `ORBITARR_BIND` | `127.0.0.1` | Host address the port is published on. The default allows this machine only. |
 | `ORBITARR_DATABASE_URL` | embedded | Connection string of your own PostgreSQL. Passed to the container as `DATABASE_URL`. |
@@ -123,7 +123,7 @@ docker compose exec -T db pg_dump -U orbitarr -d orbitarr --clean --if-exists > 
 docker compose down
 
 # 2. Take the new file.
-curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.1.0/docker-compose.yml
+curl -fLO https://raw.githubusercontent.com/doreybenjamin/orbitarr/v0.1.1/docker-compose.yml
 
 # 3. Start an empty embedded database, then load the dump into it.
 ORBITARR_NEW_DATABASE=true docker compose up -d --wait
