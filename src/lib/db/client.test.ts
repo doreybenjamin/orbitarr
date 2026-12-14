@@ -37,6 +37,8 @@ describe('database error classification', () => {
 
 describe('resolvePoolMax', () => {
 	it('bounds an explicit local pool and rejects invalid values', () => {
+		delete process.env.DB_POOL_MAX;
+		assert.equal(resolvePoolMax(), 1);
 		process.env.DB_POOL_MAX = '20';
 		assert.equal(resolvePoolMax(), 10);
 		process.env.DB_POOL_MAX = 'invalid';
