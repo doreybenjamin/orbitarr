@@ -12,7 +12,7 @@ interface Props {
 
 const { title = 'Orbitarr', hideNav = false } = Astro.props;
 const loggedIn =
-	(await isAuthConfigured()) && isValidSessionToken(readSessionCookie(Astro.request.headers.get('cookie')));
+	(await isAuthConfigured()) && (await isValidSessionToken(readSessionCookie(Astro.request.headers.get('cookie'))));
 const pathname = Astro.url.pathname;
 const search = Astro.url.searchParams;
 const libraryType = search.get('type');

@@ -32,7 +32,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	const path = context.url.pathname;
 	const token = readSessionCookie(context.request.headers.get('cookie'));
 	const configured = await isAuthConfigured();
-	const authenticated = configured && isValidSessionToken(token);
+	const authenticated = configured && (await isValidSessionToken(token));
 
 	const finish = (response: Response) =>
 		withSecurityHeaders(response, context.url, context.request);

@@ -30,7 +30,7 @@ export const POST: APIRoute = async ({ request }) => {
 		status: 200,
 		headers: {
 			'content-type': 'application/json',
-			'set-cookie': sessionCookie(createSessionToken()),
+			'set-cookie': sessionCookie(await createSessionToken()),
 		},
 	});
 };

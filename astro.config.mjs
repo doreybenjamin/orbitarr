@@ -26,7 +26,8 @@ export default defineConfig({
 	integrations: [
 		svelte(),
 	],
-	adapter: node({ mode: 'standalone' }),
+	// The largest body the API takes is a few form fields; the adapter's own limit is 1 GiB.
+	adapter: node({ mode: 'standalone', bodySizeLimit: 1024 * 1024 }),
 	vite: {
 		plugins: [tailwindcss()],
 	},

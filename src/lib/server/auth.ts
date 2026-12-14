@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { runDbOperation } from '../db/client';
 import { HOUSEHOLD_SETTINGS_ID, appSettings } from '../db/schema';
 import { env, requireAuthSecret } from './env';
@@ -96,14 +96,39 @@ export async function setInitialCredentials(username: string, password: string):
 	return saved;
 }
 
-export function createSessionToken(): string {
+/** What a session is tied to. A change of either one ends it. */
+export type SessionState = { credential: string; generation: number };
+
+/** Null when there is no password to tie a session to. */
+async function readSessionState(): Promise<SessionState | null> {
+	if (!env.databaseUrl || process.env.NODE_TEST_CONTEXT) {
+		return env.authPassword ? { credential: env.authPassword, generation: 0 } : null;
+	}
+	const row = await runDbOperation('auth.session.read', async (db) => {
+		const [found] = await db
+			.select({ hash: appSettings.passwordHash, generation: appSettings.sessionGeneration })
+			.from(appSettings)
+			.where(eq(appSettings.id, HOUSEHOLD_SETTINGS_ID))
+			.limit(1);
+		return found;
+	});
+	const credential = env.authPassword ?? row?.hash;
+	return credential ? { credential, generation: row?.generation ?? 0 } : null;
+}
+
+/** The state goes into the signature only, never into the token, which its holder can read. */
+function sessionSignature(payload: string, state: SessionState): string {
+	return sign(JSON.stringify([payload, state.generation, state.credential]));
+}
+
+export function signSessionToken(state: SessionState): string {
 	const expiresAt = Date.now() + SESSION_TTL_MS;
 	const nonce = randomBytes(16).toString('base64url');
 	const payload = `${expiresAt}.${nonce}`;
-	return `${payload}.${sign(payload)}`;
+	return `${payload}.${sessionSignature(payload, state)}`;
 }
 
-export function isValidSessionToken(token: string | undefined): boolean {
+export function verifySessionToken(token: string | undefined, state: SessionState): boolean {
 	if (!token) {
 		return false;
 	}
@@ -113,11 +138,57 @@ export function isValidSessionToken(token: string | undefined): boolean {
 	}
 	const payload = token.slice(0, lastDot);
 	const signature = token.slice(lastDot + 1);
-	if (!safeEqual(sign(payload), signature)) {
+	if (!safeEqual(sessionSignature(payload, state), signature)) {
 		return false;
 	}
 	const expiresAt = Number(payload.split('.')[0]);
 	return Number.isFinite(expiresAt) && expiresAt > Date.now();
+}
+
+export async function createSessionToken(): Promise<string> {
+	const state = await readSessionState();
+	if (!state) {
+		throw new Error('No password to sign a session for');
+	}
+	return signSessionToken(state);
+}
+
+/** False too when the account cannot be read: a session that cannot be checked is not one. */
+export async function isValidSessionToken(token: string | undefined): Promise<boolean> {
+	if (!token) {
+		return false;
+	}
+	try {
+		const state = await readSessionState();
+		return state !== null && verifySessionToken(token, state);
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * Ends every session of the account, on all devices. Only a valid session may ask for it: logging
+ * out is a public path. A database failure is thrown, so a logout never looks done when it is not.
+ */
+export async function revokeSessions(token: string | undefined): Promise<void> {
+	if (!token || !env.databaseUrl) {
+		return;
+	}
+	const state = await readSessionState();
+	if (!state || !verifySessionToken(token, state)) {
+		return;
+	}
+	await runDbOperation('auth.session.revoke', async (db) => {
+		// With ORBITARR_AUTH_PASSWORD there may be no settings row yet.
+		await db
+			.insert(appSettings)
+			.values({ id: HOUSEHOLD_SETTINGS_ID })
+			.onConflictDoNothing({ target: appSettings.id });
+		await db
+			.update(appSettings)
+			.set({ sessionGeneration: sql`${appSettings.sessionGeneration} + 1`, updatedAt: new Date() })
+			.where(eq(appSettings.id, HOUSEHOLD_SETTINGS_ID));
+	});
 }
 
 export function sessionCookie(token: string): string {

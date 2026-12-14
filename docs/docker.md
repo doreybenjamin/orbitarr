@@ -24,6 +24,8 @@ docker run -d --name orbitarr --restart unless-stopped --stop-timeout 30 \
 
 Open Orbitarr at `http://localhost:4321`, from the Docker host or through [one of the ways below](#access-it-securely). On first visit, choose the sign-in username and password right away: until then, anyone who can reach the page can set them. Then enter your TMDB, Radarr and Sonarr keys in Settings. All of them are optional to start the app.
 
+Logging out signs you out on every device, and so does changing the password.
+
 ## Access it securely
 
 **The port is published on `127.0.0.1` only**, so a new installation cannot be reached from the network. Choose the password first, then open access if you need it.
@@ -86,7 +88,7 @@ docker compose exec -T orbitarr tar -C /data --exclude=./postgres -cf - . > orbi
 
 Keep both: without the key, saved service keys cannot be decrypted.
 
-To restore into a new installation, from the folder holding `docker-compose.yml` and the two files:
+To restore into a new installation, from the folder holding `docker-compose.yml` and the two files. Keep it out of reach until the dump is loaded (no `ORBITARR_BIND`, reverse proxy stopped): until then the new database has no account, and anyone who opens the page can set one.
 
 ```bash
 docker compose run --rm --no-deps -T orbitarr tar -C /data -xf - < orbitarr-data.tar
@@ -112,7 +114,7 @@ docker compose up -d
 
 Earlier Compose files ran PostgreSQL in a second container, `db`. **You do not have to change anything**: a Compose file that sets `DATABASE_URL` keeps using that database, also with the new image.
 
-To move to one container, run these in your installation folder:
+To move to one container, run these in your installation folder. As for a restore, keep Orbitarr out of reach until the dump is loaded.
 
 ```bash
 # 1. With the old docker-compose.yml still in place, stop the app and dump the database.
@@ -131,7 +133,7 @@ docker compose restart orbitarr
 
 The username, password and saved keys are kept. The old database stays in the `orbitarr_orbitarr-db` volume: to go back, put the old file back. Delete that volume once you are satisfied.
 
-Installations made before 0.1.0 also published the port on every interface. It is now published on `127.0.0.1` only: if you reach Orbitarr from your network or through another machine's reverse proxy, add `ORBITARR_BIND` to `.env` first (see [Access it securely](#access-it-securely)).
+Installations made before 0.1.0 also published the port on every interface. It is now published on `127.0.0.1` only: if you reach Orbitarr from your network or through another machine's reverse proxy, add `ORBITARR_BIND` to `.env` once the dump is loaded, then run `docker compose up -d` (see [Access it securely](#access-it-securely)).
 
 ## Troubleshoot
 
